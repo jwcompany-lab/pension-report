@@ -1706,29 +1706,188 @@
           <div class="bar-groups" id="infoBarGroups"></div>
         </li>
 
-        <!-- ⑤ 부족자금 강조 -->
-        <li class="result-card" style="background:#0e1e3a;color:#fff;border:none;">
-          <div class="rc-header">
-            <div class="rc-title" style="color:#fff;">
-              <span class="circle-num" style="background:#dc2626;">5</span>
-              <span>매월 채워야 할 부족액</span>
-            </div>
-            <span class="rc-badge" style="background:#dc2626;color:#fff;">연금·자산으로 매월 더 채워야 할 금액</span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;">
-            <div style="background:rgba(255,255,255,.08);border:1.5px solid #f59e0b;border-radius:12px;padding:18px;text-align:center;">
-              <div style="font-size:13px;font-weight:800;color:#fcd34d;">오늘 물가 기준 (현재가치)</div>
-              <div id="shortNowBig" style="font-size:40px;font-weight:900;color:#fff;margin:6px 0;">매월 약 214만원</div>
-              <div style="font-size:12px;color:#cbd5e1;">노후 매달 부족한 생활비 (오늘 물가)</div>
-            </div>
-            <div style="background:#dc2626;border-radius:12px;padding:18px;text-align:center;">
-              <div style="font-size:13px;font-weight:800;color:#fecaca;" id="shortFutureBigLabel">65세 시점 물가 기준 (미래가치)</div>
-              <div id="shortFutureBig" style="font-size:40px;font-weight:900;color:#fff;margin:6px 0;">매월 약 402만원</div>
-              <div style="font-size:12px;color:#fee2e2;">물가 연 3.2% 반영 · 은퇴 시점에 매달 실제로 부족한 금액</div>
-            </div>
-          </div>
-          <p id="shortMsg" style="margin-top:14px;font-size:16px;font-weight:800;color:#fde68a;text-align:center;">매월 이만큼을 개인연금과 다른 자산으로 채워야 노후 생활비가 완성됩니다.</p>
-        </li>
+        <li style="list-style:none;">
+<!-- 결과 5번 카드: 매월 채워야 할 부족자금 -->
+<style>
+  .card-shortfall-monthly {
+    background: linear-gradient(145deg, #0f1f3d 0%, #162c54 100%);
+    border: 1px solid rgba(250, 247, 240, 0.14);
+    border-radius: 16px;
+    padding: 24px;
+    color: #faf7f0;
+    box-shadow: 0 12px 28px rgba(15, 31, 61, 0.24);
+  }
+  .card-shortfall-monthly .c5-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(250, 247, 240, 0.14);
+  }
+  .card-shortfall-monthly .c5-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-shortfall-monthly .c5-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #faf7f0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .card-shortfall-monthly .c5-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: #faf7f0;
+    letter-spacing: -0.02em;
+  }
+  .card-shortfall-monthly .c5-subtag {
+    font-size: 12px;
+    font-weight: 600;
+    color: #dbeafe;
+    background: rgba(29, 78, 216, 0.35);
+    border: 1px solid rgba(147, 197, 253, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .card-shortfall-monthly .c5-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .card-shortfall-monthly .c5-box {
+    background: #faf7f0;
+    color: #0f1f3d;
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    border-top: 4px solid #1d4ed8;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-shortfall-monthly .c5-box.is-future {
+    border-top-color: #dc2626;
+  }
+  .card-shortfall-monthly .c5-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e3a5f;
+  }
+  .card-shortfall-monthly .c5-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0f1f3d;
+    color: #faf7f0;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .card-shortfall-monthly .c5-box.is-future .c5-num {
+    background: #dc2626;
+  }
+  .card-shortfall-monthly .c5-amount {
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #0f1f3d;
+  }
+  .card-shortfall-monthly .c5-box.is-future .c5-amount {
+    color: #c81e1e;
+  }
+  .card-shortfall-monthly .c5-unit-note {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5d78;
+  }
+  .card-shortfall-monthly .c5-msg-wrap {
+    background: rgba(250, 247, 240, 0.08);
+    border: 1px solid rgba(250, 247, 240, 0.14);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card-shortfall-monthly .c5-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #efe9dc;
+  }
+  .card-shortfall-monthly .c5-list li + li {
+    margin-top: 4px;
+  }
+  .card-shortfall-monthly .c5-list strong {
+    color: #ffffff;
+  }
+  @media (max-width: 640px) {
+    .card-shortfall-monthly .c5-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .card-shortfall-monthly .c5-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="card-shortfall-monthly">
+  <div class="c5-header">
+    <div class="c5-title-wrap">
+      <span class="c5-badge">05</span>
+      <h3 class="c5-title">매월 채워야 할 노후 부족자금</h3>
+    </div>
+    <span class="c5-subtag">월 부족액 기준</span>
+  </div>
+
+  <div class="c5-grid">
+    <div class="c5-box is-now">
+      <div class="c5-label-row">
+        <span class="c5-num">1</span>
+        <span>오늘 물가 기준 (현재가치)</span>
+      </div>
+      <div id="shortNowBig" class="c5-amount">약 214만원 / 월</div>
+      <div class="c5-unit-note">현재 체감 물가 기준 매월 부족 금액</div>
+    </div>
+
+    <div class="c5-box is-future">
+      <div class="c5-label-row">
+        <span class="c5-num">2</span>
+        <span id="shortFutureBigLabel">65세 시점 물가 기준 (미래가치)</span>
+      </div>
+      <div id="shortFutureBig" class="c5-amount">약 402만원 / 월</div>
+      <div class="c5-unit-note">물가상승률을 반영한 은퇴 시점 월 부족 금액</div>
+    </div>
+  </div>
+
+  <div id="shortMsg" class="c5-msg-wrap">
+    <ol class="c5-list">
+      <li>노후 기간 <strong>240개월</strong> 동안 매월 부족한 자금을 현재가치와 은퇴 시점 미래가치로 함께 산출했습니다.</li>
+      <li>오늘 물가 기준 총 부족자금 <strong>51,410만원</strong>을 메우기 위해 매월 <strong>약 214만원</strong>(65세 물가 <strong>약 402만원</strong>) 규모의 추가 현금흐름 준비가 필요합니다.</li>
+    </ol>
+  </div>
+</div>
+</li>
       </ol>
     </div>
   </section>
@@ -2188,11 +2347,12 @@
     // ⑤ 부족자금 강조
     const shortMonthly = d.N > 0 ? d.shortfall / d.N : 0;
     const shortMonthlyFV = d.N > 0 ? d.shortfallFV / d.N : 0;
-    document.getElementById('shortNowBig').textContent = `매월 약 ${fmt(shortMonthly)}만원`;
-    document.getElementById('shortFutureBig').textContent = `매월 약 ${fmt(shortMonthlyFV)}만원`;
+    document.getElementById('shortNowBig').textContent = shortMonthly > 0 ? `약 ${fmt(shortMonthly)}만원 / 월` : '부족액 없음';
+    document.getElementById('shortFutureBig').textContent = shortMonthlyFV > 0 ? `약 ${fmt(shortMonthlyFV)}만원 / 월` : '목표 달성';
     document.getElementById('shortFutureBigLabel').textContent = `${d.ret}세 시점 물가 기준 (미래가치)`;
-    document.getElementById('shortMsg').textContent =
-      `노후 ${fmt(d.N)}개월 동안 오늘 물가로 매월 ${fmt(shortMonthly)}만원, ${d.ret}세 물가로 매월 ${fmt(shortMonthlyFV)}만원이 부족합니다. 매월 이만큼을 개인연금과 다른 자산으로 채워야 노후 생활비가 완성됩니다.`;
+    document.getElementById('shortMsg').innerHTML =
+      `<ol class="c5-list"><li>노후 기간 <strong>${fmt(d.N)}개월</strong> 동안 매월 부족한 자금을 현재가치와 ${d.ret}세 은퇴 시점 미래가치로 함께 산출했습니다.</li>` +
+      `<li>오늘 물가 기준 총 부족자금 <strong>${fmt(d.shortfall)}만원</strong>을 해소하기 위해 매월 <strong>약 ${fmt(shortMonthly)}만원</strong>(${d.ret}세 물가 <strong>약 ${fmt(shortMonthlyFV)}만원</strong>)의 추가 노후 현금흐름 마련이 필요합니다.</li></ol>`;
 
     // 3층 연금
     const t1Pct = d.prep > 0 ? ((d.npTotal / d.prep) * 100).toFixed(1) : '0.0';
