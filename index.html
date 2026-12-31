@@ -3,33 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>노후 연금·간병 자금 정밀 진단 계산기</title>
+<title>노후 연금·간병 종합 진단 계산기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
   :root {
     --white: #ffffff;
     --cream: #f8f5ef;
-    --cream-deep: #efe9dc;
-    --navy: #0f2347;
-    --navy-mid: #1a3566;
+    --cream-deep: #f1ece1;
+    --navy: #0e1e3a;
+    --navy-mid: #1a325c;
     --royal: #1d4ed8;
-    --royal-light: #eff6ff;
-    --royal-border: #bfdbfe;
-    --text-main: #111827;
-    --text-sub: #4b5563;
-    --border: #e2dcd0;
-    --red-dark: #991b1b;
-    --red-main: #dc2626;
-    --red-bg: #fef2f2;
-    --red-border: #fecaca;
-    --green-dark: #065f46;
-    --green-bg: #ecfdf5;
-    --amber-dark: #92400e;
-    --amber-bg: #fffbeb;
-    --shadow-sm: 0 2px 8px rgba(15, 35, 71, 0.06);
-    --shadow-md: 0 6px 20px rgba(15, 35, 71, 0.08);
+    --royal-light: #3b82f6;
+    --royal-soft: #eff6ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --border: #e2dfd7;
+    --border-strong: #cbd5e1;
+    --text: #111827;
+    --text-sub: #475569;
+    --text-muted: #64748b;
     --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 18px rgba(14, 30, 58, 0.06);
   }
 
   * {
@@ -40,185 +43,218 @@
 
   html, body {
     width: 100%;
-    min-height: 100vh;
-    background-color: var(--cream);
-    color: var(--text-main);
-    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100%;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background: var(--cream);
+    color: var(--text);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    padding-bottom: 84px;
+    padding-bottom: 76px;
   }
 
   /* Header */
-  .site-header {
+  .app-header {
     width: 100%;
-    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--royal) 100%);
+    background: linear-gradient(120deg, var(--navy) 0%, var(--navy-mid) 58%, var(--royal) 100%);
     color: var(--white);
-    padding: 28px 24px;
-    border-bottom: 4px solid var(--royal);
-  }
-
-  .header-inner {
-    width: 100%;
+    padding: 20px 28px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    box-shadow: 0 4px 20px rgba(14, 30, 58, 0.16);
+  }
+
+  .header-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .header-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
     letter-spacing: 0.04em;
-    margin-bottom: 8px;
+    color: #dbeafe;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
   }
 
-  .site-header h1 {
-    font-size: 26px;
+  .app-header h1 {
+    font-size: 24px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    line-height: 1.25;
   }
 
-  .site-header p {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.85);
-    margin-top: 6px;
+  .header-sub {
+    font-size: 13px;
+    color: #dbeafe;
   }
 
-  .header-meta {
+  .header-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    align-items: center;
   }
 
-  .meta-pill {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    padding: 8px 14px;
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
     border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    white-space: nowrap;
   }
 
-  /* Main Wrapper - Full Width, No max-width */
-  .page-container {
+  .btn-export-png {
+    background: var(--white);
+    color: var(--navy);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+
+  .btn-export-png:hover {
+    background: var(--cream);
+    transform: translateY(-1px);
+  }
+
+  .btn-export-pdf {
+    background: var(--royal-light);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .btn-export-pdf:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+  }
+
+  .btn-reset {
+    background: rgba(255,255,255,0.14);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .btn-reset:hover {
+    background: rgba(255,255,255,0.22);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+  }
+
+  /* Main Container - Full Width, No max-width */
+  .page-wrap {
     width: 100%;
-    padding: 24px 20px 36px;
+    padding: 22px 28px 36px;
     display: flex;
     flex-direction: column;
     gap: 24px;
   }
 
-  /* Section Card */
-  .section-card {
+  /* Needs Awakening Section */
+  .needs-section {
     width: 100%;
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: var(--shadow-sm);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
   }
 
-  .section-card.cream-surface {
-    background: linear-gradient(180deg, var(--white) 0%, #fcfaf6 100%);
-  }
-
-  .section-header {
+  .section-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 10px;
-    padding-bottom: 14px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
     border-bottom: 2px solid var(--cream-deep);
   }
 
-  .section-title-group {
+  .section-head h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .section-num {
+  .sec-tag {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
     background: var(--navy);
     color: var(--white);
-    font-size: 16px;
-    font-weight: 800;
-    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
   }
 
-  .section-title {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -0.02em;
+  .sec-tag.royal {
+    background: var(--royal);
   }
 
-  .section-subtitle {
-    font-size: 13px;
-    color: var(--text-sub);
-    font-weight: 500;
+  .sec-tag.danger {
+    background: var(--danger);
   }
 
-  /* Section 1: Needs Awakening */
   .needs-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    margin-bottom: 20px;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
   }
 
-  .risk-card {
+  .risk-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .risk-item {
     background: var(--cream);
     border: 1px solid var(--border);
-    border-left: 5px solid var(--royal);
-    border-radius: 12px;
-    padding: 18px 20px;
+    border-left: 4px solid var(--royal);
+    border-radius: var(--radius-sm);
+    padding: 14px 15px;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
-  .risk-card.risk-danger {
-    border-left-color: var(--red-main);
-    background: #fff8f8;
-  }
-
-  .risk-index {
+  .risk-num {
     font-size: 12px;
     font-weight: 800;
     color: var(--royal);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .risk-card.risk-danger .risk-index {
-    color: var(--red-main);
   }
 
   .risk-title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: var(--navy);
-    line-height: 1.4;
   }
 
   .risk-desc {
@@ -226,1001 +262,954 @@
     color: var(--text-sub);
   }
 
-  .stats-grid {
+  .stat-cards {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
   }
 
   .stat-card {
-    background: var(--navy);
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 100%);
     color: var(--white);
-    border-radius: 12px;
-    padding: 18px 20px;
+    border-radius: var(--radius-sm);
+    padding: 14px 15px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 8px;
-  }
-
-  .stat-card.stat-royal {
-    background: linear-gradient(135deg, var(--navy-mid), var(--royal));
-  }
-
-  .stat-card.stat-alert {
-    background: linear-gradient(135deg, #7f1d1d, #b91c1c);
+    gap: 6px;
   }
 
   .stat-label {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.85);
+    font-size: 12px;
+    color: #bfdbfe;
     font-weight: 600;
   }
 
-  .stat-value {
-    font-size: 24px;
+  .stat-val {
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    line-height: 1.25;
+    color: var(--white);
   }
 
   .stat-note {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.78);
+    font-size: 11px;
+    color: #cbd5e1;
   }
 
-  /* Main 2-Column Workspace (Mobile 1 col, PC 2 cols) */
-  .workspace-grid {
+  /* 2-Column Main Workspace (Left Input, Right Results) */
+  .main-grid {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(380px, 42%) 1fr;
     gap: 24px;
     align-items: start;
   }
 
-  .left-column, .right-column {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
   }
 
-  /* Numbered Input Form */
-  .numbered-list {
+  /* Numbered List styling */
+  .num-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
   }
 
-  .input-item {
+  .num-block {
     background: var(--cream);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
   }
 
-  .input-item-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .item-label {
+  .num-block-title {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 800;
     color: var(--navy);
+    margin-bottom: 12px;
   }
 
-  .item-num {
+  .circle-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: var(--royal);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--navy);
     color: var(--white);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     flex-shrink: 0;
   }
 
-  .item-hint {
-    font-size: 12px;
-    color: var(--text-sub);
+  .circle-num.royal {
+    background: var(--royal);
   }
 
-  .input-row {
+  .circle-num.danger {
+    background: var(--danger);
+  }
+
+  .input-grid-3 {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
   }
 
-  .input-row.two-col {
-    grid-template-columns: 1fr 1fr;
+  .input-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 
-  .input-row.three-col {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .field-group {
+  .field {
     display: flex;
     flex-direction: column;
     gap: 5px;
   }
 
-  .field-sublabel {
+  .field label {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-sub);
   }
 
-  .input-wrap {
+  .input-unit-wrap {
     position: relative;
     display: flex;
     align-items: center;
-    width: 100%;
   }
 
-  .input-wrap input[type="number"] {
+  .input-unit-wrap input,
+  .input-unit-wrap select {
     width: 100%;
-    height: 42px;
-    padding: 8px 46px 8px 12px;
-    border: 1.5px solid #d1c9ba;
-    border-radius: 9px;
+    padding: 10px 44px 10px 12px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
     background: var(--white);
-    color: var(--navy);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
-    outline: none;
+    color: var(--navy);
+    font-family: inherit;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
 
-  .input-wrap input[type="number"]:focus {
+  .input-unit-wrap input:focus,
+  .input-unit-wrap select:focus {
+    outline: none;
     border-color: var(--royal);
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
-  }
-
-  .input-wrap input[type="number"]:disabled {
-    background: #ece8df;
-    color: #9ca3af;
-    cursor: not-allowed;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
   }
 
   .input-unit {
     position: absolute;
-    right: 12px;
-    font-size: 13px;
+    right: 11px;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--text-sub);
+    color: var(--text-muted);
     pointer-events: none;
   }
 
-  .toggle-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .toggle-btn {
-    height: 42px;
-    border: 1.5px solid #d1c9ba;
-    background: var(--white);
-    color: var(--navy);
-    border-radius: 9px;
-    font-size: 14px;
+  .retire-living-hint {
+    margin-top: 8px;
+    background: var(--royal-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
     font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .toggle-btn.active {
-    background: var(--royal);
-    border-color: var(--royal);
-    color: var(--white);
-  }
-
-  /* Fixed Economic Assumptions Box */
-  .fixed-assumptions {
-    margin-top: 16px;
-    background: var(--royal-light);
-    border: 1px solid var(--royal-border);
-    border-radius: 12px;
-    padding: 14px 16px;
-  }
-
-  .fixed-assumptions-head {
+    color: var(--royal);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 10px;
   }
 
-  .fixed-title {
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--navy);
-  }
-
-  .fixed-badge {
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--navy);
-    color: var(--white);
-    padding: 3px 8px;
-    border-radius: 999px;
-  }
-
-  .fixed-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-
-  .fixed-metric-box {
-    background: var(--white);
-    border: 1px solid var(--royal-border);
-    border-radius: 9px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .fixed-metric-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-sub);
-  }
-
-  .fixed-metric-val {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--royal);
-  }
-
-  .fixed-note {
-    font-size: 12px;
-    color: var(--navy-mid);
-    line-height: 1.45;
-  }
-
-  /* Section 3: Living Cost Presets Table */
-  .preset-table {
-    width: 100%;
-    border-collapse: collapse;
-    border-radius: 10px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-
-  .preset-table thead {
-    background: var(--navy);
-    color: var(--white);
-  }
-
-  .preset-table th {
-    padding: 11px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: left;
-  }
-
-  .preset-table th:last-child,
-  .preset-table td:last-child {
-    text-align: right;
-  }
-
-  .preset-table tbody tr {
-    background: var(--white);
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: background-color 0.15s;
-  }
-
-  .preset-table tbody tr:last-child {
-    border-bottom: none;
-  }
-
-  .preset-table tbody tr:hover {
-    background: var(--royal-light);
-  }
-
-  .preset-table tbody tr.selected {
-    background: #dbeafe;
-  }
-
-  .preset-table td {
-    padding: 13px 12px;
-    font-size: 14px;
-    color: var(--text-main);
-  }
-
-  .preset-tier {
-    font-weight: 800;
-    color: var(--navy);
-  }
-
-  .preset-amount {
-    font-weight: 800;
-    color: var(--royal);
+  .retire-living-hint strong {
     font-size: 15px;
+    color: var(--navy);
   }
 
-  .preset-apply-chip {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--royal);
-    background: var(--white);
-    border: 1px solid var(--royal-border);
-    padding: 3px 8px;
-    border-radius: 999px;
-    margin-left: 6px;
-  }
-
-  .preset-table tbody tr.selected .preset-apply-chip {
-    background: var(--royal);
-    color: var(--white);
-    border-color: var(--royal);
+  /* Living Cost Preset Table */
+  .preset-wrap {
+    margin-top: 12px;
   }
 
   .preset-caption {
-    margin-top: 10px;
     font-size: 12px;
-    color: var(--text-sub);
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  /* Section 4: Results */
-  .result-hero-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-
-  .kpi-card {
-    border-radius: 12px;
-    padding: 18px 20px;
-    border: 1px solid var(--border);
-    background: var(--cream);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .kpi-card.kpi-shortfall {
-    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
-    color: var(--white);
-    border-color: var(--navy);
-  }
-
-  .kpi-card.kpi-prepared {
-    background: var(--royal-light);
-    border-color: var(--royal-border);
-  }
-
-  .kpi-card.kpi-needed {
-    background: var(--white);
-    border-color: var(--border);
-  }
-
-  .kpi-label {
-    font-size: 13px;
     font-weight: 700;
     color: var(--text-sub);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 
-  .kpi-card.kpi-shortfall .kpi-label {
-    color: rgba(255, 255, 255, 0.82);
+  .preset-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
   }
 
-  .kpi-main {
-    font-size: 28px;
-    font-weight: 900;
-    letter-spacing: -0.02em;
+  .preset-table th,
+  .preset-table td {
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .preset-table th {
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .preset-table tr.preset-row {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .preset-table tr.preset-row:hover {
+    background: var(--royal-soft);
+  }
+
+  .preset-table tr.preset-row.active {
+    background: #dbeafe;
+    font-weight: 800;
     color: var(--navy);
   }
 
-  .kpi-card.kpi-shortfall .kpi-main {
-    color: #fde047;
-  }
-
-  .kpi-card.kpi-prepared .kpi-main {
-    color: var(--royal);
-  }
-
-  .kpi-sub {
-    font-size: 14px;
+  .preset-btn-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--royal);
+    color: var(--white);
+    font-size: 11px;
     font-weight: 700;
+  }
+
+  /* Radio / Toggle Group */
+  .seg-toggle {
+    display: inline-flex;
+    background: var(--cream-deep);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg-toggle button {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .seg-toggle button.active {
+    background: var(--navy);
+    color: var(--white);
+    box-shadow: 0 1px 4px rgba(14, 30, 58, 0.2);
+  }
+
+  /* Fixed Assumptions Box */
+  .assumption-box {
+    background: var(--white);
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--navy);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .assumption-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+  }
+
+  .assumption-row strong {
+    color: var(--navy);
+    font-size: 13px;
+  }
+
+  .assumption-row span {
     color: var(--text-sub);
   }
 
-  .kpi-card.kpi-shortfall .kpi-sub {
-    color: var(--white);
-  }
-
-  /* Coverage Stage & Progress */
-  .coverage-panel {
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
+  /* Results Right Column */
+  .result-notice {
+    background: linear-gradient(90deg, var(--royal-soft) 0%, var(--cream) 100%);
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--royal);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
     margin-bottom: 18px;
-  }
-
-  .coverage-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .result-stack {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .result-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+
+  .result-card.card-need {
+    border-top: 4px solid var(--navy);
+  }
+
+  .result-card.card-prep {
+    border-top: 4px solid var(--royal);
+  }
+
+  .result-card.card-shortfall {
+    border-top: 4px solid var(--danger);
+    background: #fffdfd;
+  }
+
+  .result-card.card-info {
+    border-top: 4px solid var(--royal-light);
+  }
+
+  .result-card.card-save {
+    border-top: 4px solid var(--green);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fcfa 100%);
+  }
+
+  .rc-header {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
     margin-bottom: 12px;
   }
 
-  .coverage-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--navy);
-  }
-
-  .stage-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .stage-danger { background: var(--red-bg); color: var(--red-dark); border: 1px solid var(--red-border); }
-  .stage-warning { background: var(--amber-bg); color: var(--amber-dark); border: 1px solid #fde68a; }
-  .stage-good { background: var(--royal-light); color: var(--royal); border: 1px solid var(--royal-border); }
-  .stage-safe { background: var(--green-bg); color: var(--green-dark); border: 1px solid #a7f3d0; }
-
-  .bar-compare-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .bar-row {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .bar-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--navy);
-  }
-
-  .bar-track {
-    width: 100%;
-    height: 18px;
-    background: #e5dfd2;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.3s ease;
-  }
-
-  .bar-fill.fill-needed { background: var(--navy); }
-  .bar-fill.fill-prepared { background: var(--royal); }
-  .bar-fill.fill-shortfall { background: #dc2626; }
-
-  /* Monthly Savings Box */
-  .savings-box {
-    background: var(--white);
-    border: 2px solid var(--royal);
-    border-radius: 12px;
-    padding: 18px 20px;
-  }
-
-  .savings-head {
+  .rc-title {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .savings-head h3 {
+    gap: 9px;
     font-size: 16px;
     font-weight: 800;
     color: var(--navy);
   }
 
-  .savings-period-tag {
+  .rc-badge {
     font-size: 12px;
-    font-weight: 700;
-    color: var(--royal);
-    background: var(--royal-light);
+    font-weight: 800;
     padding: 4px 10px;
     border-radius: 999px;
+    background: var(--royal-soft);
+    color: var(--royal);
   }
 
-  .savings-grid {
+  .rc-badge.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .rc-badge.green {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .dual-values {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: stretch;
   }
 
-  .savings-card {
-    background: var(--cream);
-    border: 1px solid var(--border);
+  .val-box {
     border-radius: 10px;
     padding: 14px 16px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
   }
 
-  .savings-card.primary-save {
-    background: var(--royal-light);
-    border-color: var(--royal-border);
+  .val-box.today {
+    background: var(--cream);
+    border: 1.5px solid var(--border-strong);
   }
 
-  .savings-card-label {
-    font-size: 13px;
+  .val-box.future {
+    background: var(--royal-soft);
+    border: 1px solid #bfdbfe;
+  }
+
+  .val-box.today.danger-box {
+    background: var(--danger-soft);
+    border-color: #fecaca;
+  }
+
+  .val-box.future.danger-box {
+    background: #fff5f5;
+    border-color: #fecaca;
+  }
+
+  .val-label {
+    font-size: 12px;
     font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .val-amount-lg {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+
+  .val-amount-lg.danger-text {
+    color: var(--danger);
+  }
+
+  .val-amount-lg.royal-text {
+    color: var(--royal);
+  }
+
+  .val-amount-md {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--royal);
+    line-height: 1.2;
+  }
+
+  .val-amount-md.danger-text {
+    color: #b91c1c;
+  }
+
+  .val-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .formula-line {
+    margin-top: 12px;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-mid);
+    word-break: keep-all;
+  }
+
+  .formula-line span.f-tag {
+    display: inline-block;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+  }
+
+  /* Infographic Stacked Bars */
+  .info-headline {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .info-headline em {
+    font-style: normal;
+    color: var(--royal);
+  }
+
+  .info-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 14px;
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lg-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .lg-np { background: #2563eb; }
+  .lg-rt { background: #10b981; }
+  .lg-pp { background: #7c3aed; }
+  .lg-gap {
+    background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 4px, #cbd5e1 4px, #cbd5e1 8px);
+    border: 1px solid #94a3b8;
+  }
+  .lg-target {
+    width: 18px;
+    height: 0;
+    border-top: 2px dashed var(--danger);
+  }
+
+  .bar-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .bar-group {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+
+  .bg-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .bg-age {
+    font-size: 14px;
+    font-weight: 800;
     color: var(--navy);
   }
 
-  .savings-card-sub {
+  .bg-summary {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .bg-summary strong.recv { color: var(--royal); }
+  .bg-summary strong.short { color: var(--danger); }
+
+  .stacked-track-wrap {
+    position: relative;
+    padding-top: 20px;
+    padding-bottom: 4px;
+  }
+
+  .target-dashed-line {
+    position: absolute;
+    top: 14px;
+    bottom: 0;
+    border-left: 2px dashed var(--danger);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .target-dashed-label {
+    position: absolute;
+    top: -18px;
+    right: 0;
+    transform: translateX(0%);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--danger);
+    white-space: nowrap;
+    background: rgba(255,255,255,0.9);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .stacked-track {
+    width: 100%;
+    height: 36px;
+    background: #eef2f7;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    position: relative;
+    border: 1px solid var(--border-strong);
+  }
+
+  .seg-bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--white);
+    overflow: hidden;
+    white-space: nowrap;
+    transition: width 0.25s ease;
+  }
+
+  .seg-np { background: #2563eb; }
+  .seg-rt { background: #10b981; }
+  .seg-pp { background: #7c3aed; }
+  .seg-gap {
+    background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 6px, #cbd5e1 6px, #cbd5e1 12px);
+    color: #334155;
+  }
+
+  .bg-breakdown {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     font-size: 12px;
     color: var(--text-sub);
-    margin-top: 2px;
+    font-weight: 600;
   }
 
-  .savings-card-val {
-    font-size: 22px;
-    font-weight: 900;
-    color: var(--royal);
-    white-space: nowrap;
-  }
-
-  /* Section 5: 3-Tier Pension Structure */
-  .tier-grid {
+  /* Monthly Savings Card */
+  .save-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 14px;
-    margin-bottom: 16px;
+  }
+
+  .save-box {
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .save-box.full {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .save-box.half {
+    background: var(--cream);
+    border: 1.5px solid var(--royal);
+    color: var(--navy);
+  }
+
+  .save-box-title {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.9;
+  }
+
+  .save-box-amount {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .save-box.half .save-box-amount {
+    color: var(--royal);
+  }
+
+  .save-box-desc {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  /* 3-Tier Pension Section */
+  .tier-section {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .tier-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
 
   .tier-card {
     background: var(--cream);
     border: 1px solid var(--border);
-    border-top: 4px solid var(--navy);
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  .tier-card.tier-2 { border-top-color: var(--royal); }
-  .tier-card.tier-3 { border-top-color: #0284c7; }
+  .tier-card.t1 { border-top: 4px solid #2563eb; }
+  .tier-card.t2 { border-top: 4px solid #10b981; }
+  .tier-card.t3 { border-top: 4px solid #7c3aed; }
 
-  .tier-badge {
-    display: inline-block;
-    width: fit-content;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--navy);
-    color: var(--white);
+  .tier-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 
-  .tier-card.tier-2 .tier-badge { background: var(--royal); }
-  .tier-card.tier-3 .tier-badge { background: #0284c7; }
-
   .tier-name {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: var(--navy);
   }
 
   .tier-role {
-    font-size: 12px;
-    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--navy);
+    border: 1px solid var(--border-strong);
   }
 
   .tier-amount {
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 900;
     color: var(--navy);
-    margin-top: 4px;
   }
 
-  .tier-subinfo {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--royal);
-    display: flex;
-    justify-content: space-between;
-    border-top: 1px dashed var(--border);
-    padding-top: 8px;
-  }
-
-  .stacked-bar-wrap {
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-  }
-
-  .stacked-bar-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--navy);
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .stacked-track {
-    width: 100%;
-    height: 22px;
-    background: #e5dfd2;
-    border-radius: 999px;
-    overflow: hidden;
-    display: flex;
-  }
-
-  .seg-1 { background: var(--navy); height: 100%; transition: width 0.3s; }
-  .seg-2 { background: var(--royal); height: 100%; transition: width 0.3s; }
-  .seg-3 { background: #0284c7; height: 100%; transition: width 0.3s; }
-
-  .stacked-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 10px;
-    font-size: 12px;
-    font-weight: 600;
+  .tier-desc {
+    font-size: 12.5px;
     color: var(--text-sub);
   }
 
-  .legend-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    margin-right: 5px;
-    vertical-align: middle;
-  }
-
-  /* Section 6: Care Insurance (Red Warning Category) */
+  /* Care Insurance Separate Category */
   .care-section {
     width: 100%;
     background: var(--white);
-    border: 2px solid var(--red-main);
+    border: 2px solid #fecaca;
     border-radius: var(--radius);
     padding: 24px;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow);
   }
 
-  .care-section .section-header {
-    border-bottom-color: var(--red-border);
+  .care-alert {
+    background: var(--danger-soft);
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
-  .care-section .section-num {
-    background: var(--red-main);
+  .care-alert strong {
+    font-size: 15px;
+    color: #991b1b;
   }
 
-  .care-section .section-title {
-    color: var(--red-dark);
-  }
-
-  .care-warning-banner {
-    background: var(--red-bg);
-    border: 1.5px solid var(--red-border);
-    border-left: 6px solid var(--red-main);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
-  }
-
-  .care-warning-title {
-    font-size: 16px;
-    font-weight: 900;
-    color: var(--red-dark);
-    margin-bottom: 6px;
-  }
-
-  .care-warning-text {
-    font-size: 14px;
+  .care-alert p {
+    font-size: 13px;
     color: #7f1d1d;
-    line-height: 1.55;
   }
 
   .care-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 20px;
-    margin-bottom: 20px;
   }
 
-  .care-input-panel, .care-result-panel {
+  .care-calc-box {
     background: var(--cream);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
-  }
-
-  .care-result-panel {
-    background: #fff5f5;
-    border-color: var(--red-border);
+    border-radius: var(--radius-sm);
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 14px;
   }
 
-  .period-btn-group {
+  .period-btns {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
 
   .period-btn {
-    height: 42px;
-    border: 1.5px solid #d1c9ba;
+    padding: 10px 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
     background: var(--white);
+    font-size: 13px;
+    font-weight: 800;
     color: var(--navy);
-    border-radius: 9px;
-    font-size: 14px;
-    font-weight: 700;
     cursor: pointer;
+    font-family: inherit;
     transition: all 0.15s;
   }
 
   .period-btn.active {
-    background: var(--red-main);
-    border-color: var(--red-main);
+    background: var(--danger);
+    border-color: var(--danger);
     color: var(--white);
   }
 
-  .care-summary-rows {
+  .care-result-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .care-res-item {
+    background: var(--white);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .care-res-item.short {
+    background: var(--danger-soft);
+    border-color: #fca5a5;
+  }
+
+  .care-res-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .care-res-val {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--navy);
+  }
+
+  .care-res-item.short .care-res-val {
+    color: var(--danger);
+  }
+
+  .care-steps-box {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+  }
+
+  .care-steps-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .care-step-list {
+    list-style: none;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
-  .care-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--red-border);
-  }
-
-  .care-row:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  .care-shortfall-box {
-    background: var(--red-main);
-    color: var(--white);
-    border-radius: 10px;
-    padding: 16px 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .care-shortfall-label {
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  .care-shortfall-val {
-    font-size: 26px;
-    font-weight: 900;
-  }
-
-  .care-steps-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .care-step-card {
-    background: var(--cream);
+  .care-step-item {
+    background: var(--white);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
+    border-radius: 8px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
   }
 
-  .care-step-num {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--white);
-    background: var(--navy);
-    padding: 2px 9px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-  }
-
-  .care-step-title {
-    font-size: 14px;
-    font-weight: 800;
+  .care-step-item strong {
+    display: block;
+    font-size: 13.5px;
     color: var(--navy);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
-  .care-step-desc {
-    font-size: 13px;
+  .care-step-item span {
+    font-size: 12.5px;
     color: var(--text-sub);
   }
 
-  .care-policy-notice {
-    background: var(--royal-light);
-    border: 1px solid var(--royal-border);
-    border-left: 5px solid var(--royal);
-    border-radius: 10px;
-    padding: 14px 18px;
-    font-size: 13px;
-    color: var(--navy);
-  }
-
-  .care-policy-notice strong {
-    color: var(--royal);
-  }
-
-  /* Section 7: Export & Save */
-  .export-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    align-items: center;
-  }
-
-  .btn-export {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 24px;
-    border-radius: 11px;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    border: none;
-    transition: transform 0.1s, opacity 0.15s, background-color 0.15s;
-  }
-
-  .btn-export:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-
-  .btn-export:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .btn-pdf {
-    background: var(--navy);
-    color: var(--white);
-  }
-
-  .btn-pdf:hover:not(:disabled) {
-    background: var(--navy-mid);
-  }
-
-  .btn-png {
-    background: var(--royal);
-    color: var(--white);
-  }
-
-  .btn-png:hover:not(:disabled) {
-    background: #1e40af;
-  }
-
-  .export-status {
-    margin-top: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--navy);
-    min-height: 20px;
-  }
-
-  .export-error {
-    display: none;
-    margin-top: 12px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    background: var(--red-bg);
-    border: 1px solid var(--red-border);
-    color: var(--red-dark);
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .export-error.show {
-    display: block;
-  }
-
-  .export-pages-info {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .page-info-chip {
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: var(--navy);
-  }
-
-  .page-info-chip strong {
-    color: var(--royal);
-    margin-right: 6px;
-  }
-
-  /* Fixed Bottom Legal Disclaimer */
+  /* Fixed Footer Notice */
   .fixed-disclaimer {
     position: fixed;
     bottom: 0;
     left: 0;
-    width: 100%;
-    z-index: 999;
+    right: 0;
+    z-index: 100;
     background: var(--navy);
-    color: rgba(255, 255, 255, 0.92);
-    border-top: 2px solid var(--royal);
-    padding: 12px 20px;
+    color: #e2e8f0;
+    padding: 10px 24px;
     font-size: 12px;
     line-height: 1.45;
-    text-align: center;
-    box-shadow: 0 -4px 14px rgba(15, 35, 71, 0.18);
+    border-top: 2px solid var(--royal);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 -4px 16px rgba(14, 30, 58, 0.2);
   }
 
-  /* Off-screen A4 Export Stage (794 x 1123 px) */
-  .export-stage {
+  .fixed-disclaimer strong {
+    color: #93c5fd;
+  }
+
+  /* Offscreen A4 Report Container (794px x 1123px) */
+  #a4-export-stage {
     position: fixed;
-    left: -99999px;
+    left: -10000px;
     top: 0;
-    width: 794px;
     z-index: -1;
     pointer-events: none;
+    background: #ffffff;
   }
 
   .a4-page {
@@ -1228,42 +1217,36 @@
     height: 1123px;
     background: #ffffff;
     color: #111827;
-    padding: 36px 40px 28px;
+    padding: 36px 40px 32px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    border: 1px solid #e2e8f0;
     overflow: hidden;
-    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   }
 
-  .a4-header {
+  .a4-head {
+    background: linear-gradient(120deg, #0e1e3a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 18px 22px;
+    border-radius: 12px;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    border-bottom: 3px solid #0f2347;
-    padding-bottom: 12px;
-    margin-bottom: 18px;
+    align-items: center;
+    margin-bottom: 16px;
   }
 
-  .a4-header-title {
-    font-size: 21px;
-    font-weight: 900;
-    color: #0f2347;
-  }
-
-  .a4-header-sub {
-    font-size: 12px;
-    color: #4b5563;
-    margin-top: 3px;
-  }
-
-  .a4-page-tag {
-    font-size: 12px;
+  .a4-head h2 {
+    font-size: 20px;
     font-weight: 800;
-    color: #1d4ed8;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    padding: 5px 11px;
+  }
+
+  .a4-head .a4-page-no {
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 10px;
     border-radius: 999px;
   }
 
@@ -1271,1556 +1254,1402 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
-  .a4-block {
-    border: 1px solid #e2dcd0;
+  .a4-box {
+    background: #f8f5ef;
+    border: 1px solid #e2dfd7;
     border-radius: 10px;
-    padding: 15px 18px;
-    background: #faf8f4;
+    padding: 14px 16px;
   }
 
-  .a4-block.white-bg {
+  .a4-box.white {
     background: #ffffff;
+    border: 1.5px solid #cbd5e1;
   }
 
-  .a4-block.red-bg {
-    background: #fef2f2;
-    border-color: #fecaca;
-  }
-
-  .a4-block-title {
+  .a4-box-title {
     font-size: 14px;
     font-weight: 800;
-    color: #0f2347;
-    margin-bottom: 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #e2dcd0;
+    color: #0e1e3a;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .a4-block.red-bg .a4-block-title {
-    color: #991b1b;
-    border-bottom-color: #fecaca;
-  }
-
-  .a4-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-  }
-
-  .a4-table th, .a4-table td {
-    padding: 7px 10px;
-    border-bottom: 1px solid #e5e0d5;
-    text-align: left;
-  }
-
-  .a4-table th {
-    color: #4b5563;
-    font-weight: 700;
-    background: #f3efe6;
-    width: 28%;
-  }
-
-  .a4-table td {
-    color: #0f2347;
-    font-weight: 700;
-  }
-
-  .a4-kpi-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .a4-kpi {
-    border-radius: 10px;
-    padding: 14px;
-    border: 1px solid #e2dcd0;
-    background: #ffffff;
-  }
-
-  .a4-kpi.dark {
-    background: #0f2347;
-    color: #ffffff;
-    border-color: #0f2347;
-  }
-
-  .a4-kpi.blue {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-  }
-
-  .a4-kpi-lbl {
-    font-size: 11.5px;
-    font-weight: 700;
-    opacity: 0.85;
-  }
-
-  .a4-kpi-val {
-    font-size: 20px;
-    font-weight: 900;
-    margin: 4px 0 2px;
-  }
-
-  .a4-kpi.dark .a4-kpi-val { color: #fde047; }
-  .a4-kpi.blue .a4-kpi-val { color: #1d4ed8; }
-
-  .a4-kpi-sub {
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-
-  .a4-footer {
-    margin-top: 14px;
+  .a4-foot {
+    margin-top: 12px;
     padding-top: 10px;
-    border-top: 1.5px solid #0f2347;
+    border-top: 1px solid #cbd5e1;
     font-size: 10.5px;
-    color: #4b5563;
+    color: #64748b;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
     gap: 12px;
   }
 
-  .a4-footer-disclaimer {
-    flex: 1;
-    line-height: 1.4;
-  }
-
-  .a4-footer-page {
-    font-weight: 800;
-    color: #0f2347;
-    white-space: nowrap;
-  }
-
-  /* Responsive Breakpoints (Mobile-first, no max-width anywhere) */
-  @media (min-width: 768px) {
-    .page-container {
-      padding: 28px 32px 44px;
+  /* Responsive: Mobile 1-Column */
+  @media (max-width: 1080px) {
+    .needs-grid {
+      grid-template-columns: 1fr;
     }
-    .needs-grid,
-    .stats-grid,
-    .result-hero-grid,
-    .tier-grid,
-    .export-pages-info {
-      grid-template-columns: repeat(3, 1fr);
+    .main-grid {
+      grid-template-columns: 1fr;
     }
-    .savings-grid,
-    .care-grid,
-    .care-steps-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .input-row.three-col {
-      grid-template-columns: repeat(3, 1fr);
+    .care-grid {
+      grid-template-columns: 1fr;
     }
   }
 
-  @media (min-width: 1024px) {
-    .site-header {
-      padding: 30px 40px;
+  @media (max-width: 720px) {
+    .app-header {
+      padding: 16px;
     }
-    .page-container {
-      padding: 30px 40px 48px;
+    .app-header h1 {
+      font-size: 20px;
     }
-    .workspace-grid {
-      grid-template-columns: 44% 1fr;
+    .page-wrap {
+      padding: 14px 14px 28px;
     }
-    .care-steps-grid {
-      grid-template-columns: repeat(4, 1fr);
+    .panel, .needs-section, .tier-section, .care-section {
+      padding: 16px;
+    }
+    .risk-list, .stat-cards, .tier-grid, .input-grid-3, .dual-values, .save-grid, .care-result-strip {
+      grid-template-columns: 1fr;
+    }
+    .input-grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .val-amount-lg {
+      font-size: 24px;
+    }
+    body {
+      padding-bottom: 104px;
     }
   }
 </style>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="header-inner">
-    <div>
-      <span class="header-badge">RETIREMENT &amp; CARE PLANNER</span>
-      <h1>노후 연금·간병 자금 정밀 진단 계산기</h1>
-      <p>은퇴 후 생활비 부족액, 3층 연금 보완율, 월 적립 목표 및 간병파산 리스크를 현재가치 기준으로 한눈에 진단합니다.</p>
-    </div>
-    <div class="header-meta">
-      <div class="meta-pill">물가상승률 3.2% 고정</div>
-      <div class="meta-pill">예상수익률 3.7% 고정</div>
-      <div class="meta-pill">단위: 만원 (현재가치)</div>
-    </div>
+<header class="app-header">
+  <div class="header-title-wrap">
+    <span class="header-badge">RETIREMENT &amp; CARE PLANNER</span>
+    <h1>노후 연금·간병 종합 진단 계산기</h1>
+    <div class="header-sub">오늘 물가 기준과 은퇴 시점 물가 기준을 한눈에 비교하고, 65세 이후 월 수령액과 간병 리스크까지 점검합니다.</div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-reset" id="btnReset">기본값 복원</button>
+    <button type="button" class="btn btn-export-png" id="btnSavePng">A4 세로 3장 PNG 저장</button>
+    <button type="button" class="btn btn-export-pdf" id="btnSavePdf">A4 PDF 저장</button>
   </div>
 </header>
 
-<main class="page-container">
+<main class="page-wrap">
 
-  <!-- ① 니즈환기 -->
-  <section class="section-card cream-surface" aria-labelledby="sec1-title">
-    <div class="section-header">
-      <div class="section-title-group">
-        <span class="section-num">①</span>
-        <div>
-          <h2 class="section-title" id="sec1-title">은퇴 전 반드시 점검해야 할 노후 리스크</h2>
-          <p class="section-subtitle">준비 없는 은퇴가 직면하는 3가지 구조적 위험과 대한민국 노후 통계</p>
-        </div>
-      </div>
+  <!-- 1. 니즈환기 -->
+  <section class="needs-section">
+    <div class="section-head">
+      <h2><span class="sec-tag">01</span> 왜 지금 노후 자금을 점검해야 할까요?</h2>
+      <span style="font-size:13px;font-weight:700;color:var(--text-sub);">노후 3대 위험과 대한민국 은퇴 현실 통계</span>
     </div>
-
     <div class="needs-grid">
-      <article class="risk-card">
-        <span class="risk-index">위험 01 · 장수 리스크</span>
-        <h3 class="risk-title">은퇴 후 21.5년, 월급 없이 258번의 생활비</h3>
-        <p class="risk-desc">근로소득이 멈춘 뒤에도 매달 생활비는 멈추지 않습니다. 258개월 동안 매월 현금흐름을 만들어낼 구조가 필수입니다.</p>
-      </article>
-      <article class="risk-card">
-        <span class="risk-index">위험 02 · 소득 공백기</span>
-        <h3 class="risk-title">63세 은퇴 · 국민연금 65세, 2년 소득 공백</h3>
-        <p class="risk-desc">은퇴 시점과 국민연금 개시 시점 사이의 공백기(크레바스)에 퇴직금과 비상자금이 빠르게 소진될 수 있습니다.</p>
-      </article>
-      <article class="risk-card risk-danger">
-        <span class="risk-index">위험 03 · 간병 리스크</span>
-        <h3 class="risk-title">간병비는 연금부터 무너뜨립니다</h3>
-        <p class="risk-desc">고액의 간병비가 발생하면 생활비로 써야 할 연금과 노후자산이 가장 먼저 잠식되어 가계 전체가 흔들립니다.</p>
-      </article>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-label">통계 01 · 대한민국 노인 빈곤율</span>
-        <div class="stat-value">38.6%</div>
-        <span class="stat-note">OECD 주요국 최상위 수준의 노인 빈곤 위험</span>
-      </div>
-      <div class="stat-card stat-royal">
-        <span class="stat-label">통계 02 · 연금 수급 노인 절반의 수령액</span>
-        <div class="stat-value">월 50만원 이하</div>
-        <span class="stat-note">공적연금만으로는 기본 생활비 충당이 어려운 현실</span>
-      </div>
-      <div class="stat-card stat-alert">
-        <span class="stat-label">통계 03 · 월 간병비 vs 부부 월 생활비</span>
-        <div class="stat-value">360만~450만원 &gt; 354만원</div>
-        <span class="stat-note">월 간병비가 부부 적정 생활비를 초과하는 구조</span>
+      <ol class="risk-list">
+        <li class="risk-item">
+          <span class="risk-num">위험 1</span>
+          <div class="risk-title">길어진 노후와 소득 공백</div>
+          <p class="risk-desc">평균 은퇴 후 20년 이상 생활비가 필요하며, 퇴직 시점과 국민연금 개시 사이의 소득 크레바스가 발생합니다.</p>
+        </li>
+        <li class="risk-item">
+          <span class="risk-num">위험 2</span>
+          <div class="risk-title">물가상승으로 인한 화폐가치 하락</div>
+          <p class="risk-desc">연 3.2% 물가가 18년 누적되면 같은 생활을 유지하는 데 필요한 명목 금액은 약 1.76배로 불어납니다.</p>
+        </li>
+        <li class="risk-item">
+          <span class="risk-num">위험 3</span>
+          <div class="risk-title">예기치 못한 의료·간병비 충격</div>
+          <p class="risk-desc">생활비만 준비해도 중증 질환·간병이 발생하면 월 370만원 이상의 지출로 노후 자산이 급격히 소진됩니다.</p>
+        </li>
+      </ol>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <span class="stat-label">은퇴 후 평균 노후기간</span>
+          <div class="stat-val">21.5년</div>
+          <span class="stat-note">63세 은퇴 ~ 84.5세 기준</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">부부 적정 월 생활비</span>
+          <div class="stat-val">318~414만</div>
+          <span class="stat-note">오늘 물가 기준 (중간~여유)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">18년 후 물가 배수</span>
+          <div class="stat-val">1.76배</div>
+          <span class="stat-note">연 3.2% 물가상승률 적용</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- PC 2단 배치: 왼쪽(② 입력 + ③ 월생활비 예시표) / 오른쪽(④ 결과 + ⑤ 3층 연금 구조) -->
-  <div class="workspace-grid">
+  <!-- 2. PC 2단 메인 (왼쪽 입력 / 오른쪽 결과) -->
+  <section class="main-grid">
 
-    <!-- 왼쪽 컬럼 -->
-    <div class="left-column">
-      <!-- ② 입력 -->
-      <section class="section-card" aria-labelledby="sec2-title">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="section-num">②</span>
-            <div>
-              <h2 class="section-title" id="sec2-title">나의 은퇴·연금 조건 입력</h2>
-              <p class="section-subtitle">수치를 변경하면 오른쪽 진단 결과가 실시간으로 갱신됩니다</p>
-            </div>
-          </div>
-        </div>
-
-        <ol class="numbered-list">
-          <li class="input-item">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num">1</span>기본 연령 및 노후기간</span>
-              <span class="item-hint" id="endAgeHint">예상 종료연령 84.5세 (258개월)</span>
-            </div>
-            <div class="input-row three-col">
-              <div class="field-group">
-                <label class="field-sublabel" for="currentAge">현재 나이</label>
-                <div class="input-wrap">
-                  <input type="number" id="currentAge" value="45" min="18" max="90" step="1">
-                  <span class="input-unit">세</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label class="field-sublabel" for="retireAge">은퇴 나이</label>
-                <div class="input-wrap">
-                  <input type="number" id="retireAge" value="63" min="30" max="95" step="1">
-                  <span class="input-unit">세</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label class="field-sublabel" for="retireYears">노후 기간</label>
-                <div class="input-wrap">
-                  <input type="number" id="retireYears" value="21.5" min="1" max="60" step="0.5">
-                  <span class="input-unit">년</span>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          <li class="input-item">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num">2</span>은퇴 후 희망 월 생활비</span>
-              <span class="item-hint">현재가치 기준 (아래 예시표 클릭 시 자동 입력)</span>
-            </div>
-            <div class="input-row">
-              <div class="field-group">
-                <label class="field-sublabel" for="monthlyCost">월 생활비</label>
-                <div class="input-wrap">
-                  <input type="number" id="monthlyCost" value="354" min="0" max="5000" step="1">
-                  <span class="input-unit">만원</span>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          <li class="input-item">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num">3</span>국민연금 (1층 보장)</span>
-              <span class="item-hint" id="npYearsHint">수령기간 19.5년 · 2년 공백</span>
-            </div>
-            <div class="input-row two-col">
-              <div class="field-group">
-                <label class="field-sublabel" for="npMonthly">예상 월 수령액</label>
-                <div class="input-wrap">
-                  <input type="number" id="npMonthly" value="120" min="0" max="1000" step="1">
-                  <span class="input-unit">만원</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label class="field-sublabel" for="npStartAge">수령 개시연령</label>
-                <div class="input-wrap">
-                  <input type="number" id="npStartAge" value="65" min="55" max="80" step="1">
-                  <span class="input-unit">세</span>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          <li class="input-item">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num">4</span>퇴직연금·개별투자 (2층 보장)</span>
-              <span class="item-hint">은퇴 시점 기준 현재가치 준비액</span>
-            </div>
-            <div class="input-row">
-              <div class="field-group">
-                <label class="field-sublabel" for="retireInvest">총 준비자금 (퇴직연금 + 금융·투자자산)</label>
-                <div class="input-wrap">
-                  <input type="number" id="retireInvest" value="4750" min="0" max="500000" step="10">
-                  <span class="input-unit">만원</span>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          <li class="input-item">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num">5</span>개인연금 (3층 보장)</span>
-              <span class="item-hint" id="ppYearsHint">수령기간 19.5년 적용</span>
-            </div>
-            <div class="input-row two-col" style="margin-bottom: 10px;">
-              <div class="field-group">
-                <label class="field-sublabel" for="ppMonthly">매월 수령액</label>
-                <div class="input-wrap">
-                  <input type="number" id="ppMonthly" value="0" min="0" max="2000" step="1">
-                  <span class="input-unit">만원</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label class="field-sublabel" for="ppStartAge">수령 개시연령</label>
-                <div class="input-wrap">
-                  <input type="number" id="ppStartAge" value="65" min="45" max="85" step="1">
-                  <span class="input-unit">세</span>
-                </div>
-              </div>
-            </div>
-            <div class="input-row two-col">
-              <div class="field-group">
-                <span class="field-sublabel">수령 방식 선택</span>
-                <div class="toggle-group" role="group" aria-label="개인연금 수령 방식">
-                  <button type="button" class="toggle-btn" id="ppModeLife" data-mode="lifetime">평생(종신)</button>
-                  <button type="button" class="toggle-btn active" id="ppModeTerm" data-mode="term">기간 확정</button>
-                </div>
-              </div>
-              <div class="field-group">
-                <label class="field-sublabel" for="ppTermYears">수령 기간 (기간 선택 시)</label>
-                <div class="input-wrap">
-                  <input type="number" id="ppTermYears" value="20" min="1" max="50" step="1">
-                  <span class="input-unit">년</span>
-                </div>
-              </div>
-            </div>
-          </li>
-        </ol>
-
-        <!-- 고정 가정 표시 -->
-        <div class="fixed-assumptions">
-          <div class="fixed-assumptions-head">
-            <span class="fixed-title">적용 경제 가정 (고정값 · 입력 불가)</span>
-            <span class="fixed-badge">최근 5년 평균 기준</span>
-          </div>
-          <div class="fixed-metrics">
-            <div class="fixed-metric-box">
-              <span class="fixed-metric-name">물가상승률</span>
-              <span class="fixed-metric-val">연 3.2%</span>
-            </div>
-            <div class="fixed-metric-box">
-              <span class="fixed-metric-name">적립 예상수익률</span>
-              <span class="fixed-metric-val">연 3.7%</span>
-            </div>
-          </div>
-          <p class="fixed-note">※ 근거: 최근 5년 평균 수치를 고정 적용하였습니다. 과거 평균치이며 미래의 물가 또는 투자 수익을 보장하지 않습니다.</p>
-        </div>
-      </section>
-
-      <!-- ③ 월생활비 예시표 -->
-      <section class="section-card" aria-labelledby="sec3-title">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="section-num">③</span>
-            <div>
-              <h2 class="section-title" id="sec3-title">은퇴 후 월 생활비 예시표</h2>
-              <p class="section-subtitle">부부 기준 · 현재 시점 책정 (항목 클릭 시 월 생활비 자동 입력)</p>
-            </div>
-          </div>
-        </div>
-
-        <table class="preset-table">
-          <thead>
-            <tr>
-              <th>생활 수준 구분</th>
-              <th>생활 특성</th>
-              <th>월 생활비 (부부)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="preset-row" data-cost="237">
-              <td class="preset-tier">1. 기본 생활</td>
-              <td>최소 필수 의식주·공과금 중심</td>
-              <td><span class="preset-amount">237만원</span><span class="preset-apply-chip">적용</span></td>
-            </tr>
-            <tr class="preset-row" data-cost="318">
-              <td class="preset-tier">2. 중간 생활</td>
-              <td>표준적인 일상을 유지하는 수준</td>
-              <td><span class="preset-amount">318만원</span><span class="preset-apply-chip">적용</span></td>
-            </tr>
-            <tr class="preset-row" data-cost="414">
-              <td class="preset-tier">3. 여유 있는 생활</td>
-              <td>여행·취미·경조사·건강관리 포함</td>
-              <td><span class="preset-amount">414만원</span><span class="preset-apply-chip">적용</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="preset-caption">
-          <span>※ 부부 가구, 현재 시점 물가 기준 책정 예시입니다.</span>
-          <span>기본 설정값(354만원)은 통계상 부부 적정 생활비 참고치입니다.</span>
-        </div>
-      </section>
-    </div>
-
-    <!-- 오른쪽 컬럼 -->
-    <div class="right-column">
-      <!-- ④ 결과 -->
-      <section class="section-card" aria-labelledby="sec4-title">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="section-num">④</span>
-            <div>
-              <h2 class="section-title" id="sec4-title">노후자금 진단 결과</h2>
-              <p class="section-subtitle">현재가치 기준 총 필요·준비·부족자금 및 월 적립 목표</p>
-            </div>
-          </div>
-          <span class="stage-badge stage-warning" id="coverageStageBadge">2단계 · 부족 (35.9%)</span>
-        </div>
-
-        <div class="result-hero-grid">
-          <div class="kpi-card kpi-shortfall">
-            <span class="kpi-label">1. 총 부족자금 (현재가치)</span>
-            <div class="kpi-main" id="resShortfallTotal">58,502만원</div>
-            <div class="kpi-sub">매월 부족: <strong id="resShortfallMonthly">227만원</strong></div>
-          </div>
-          <div class="kpi-card kpi-prepared">
-            <span class="kpi-label">2. 총 준비자금 (현재가치)</span>
-            <div class="kpi-main" id="resPreparedTotal">32,830만원</div>
-            <div class="kpi-sub">매월 환산: <strong id="resPreparedMonthly">127만원</strong></div>
-          </div>
-          <div class="kpi-card kpi-needed">
-            <span class="kpi-label">3. 총 필요자금 (현재가치)</span>
-            <div class="kpi-main" id="resNeededTotal">91,332만원</div>
-            <div class="kpi-sub" id="resNeededMeta">월 354만원 × 258개월</div>
-          </div>
-        </div>
-
-        <!-- 보완율 및 막대 비교 -->
-        <div class="coverage-panel">
-          <div class="coverage-top">
-            <span class="coverage-title">필요자금 대비 준비·부족 막대 비교</span>
-            <span style="font-size: 14px; font-weight: 800; color: var(--royal);">보완율 <span id="resCoverageRate">35.9%</span></span>
-          </div>
-          <div class="bar-compare-list">
-            <div class="bar-row">
-              <div class="bar-meta">
-                <span>총 필요자금</span>
-                <span id="barNeededText">91,332만원 (100.0%)</span>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill fill-needed" id="barNeededFill" style="width: 100%;"></div>
-              </div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-meta">
-                <span>총 준비자금 (보완율)</span>
-                <span id="barPreparedText">32,830만원 (35.9%)</span>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill fill-prepared" id="barPreparedFill" style="width: 35.9%;"></div>
-              </div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-meta">
-                <span>총 부족자금 (미준비 비율)</span>
-                <span id="barShortfallText">58,502만원 (64.1%)</span>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill fill-shortfall" id="barShortfallFill" style="width: 64.1%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 월 적립금 -->
-        <div class="savings-box">
-          <div class="savings-head">
-            <h3>부족자금 해결을 위한 월 적립 목표</h3>
-            <span class="savings-period-tag" id="savingsPeriodTag">적립기간 18년 (216개월) · 물가 3.2% / 수익률 3.7%</span>
-          </div>
-          <div class="savings-grid">
-            <div class="savings-card primary-save">
-              <div>
-                <div class="savings-card-label">1. 부족분 전액 준비 시 (100%)</div>
-                <div class="savings-card-sub">은퇴 시점 물가 반영 부족액 전액 마련</div>
-              </div>
-              <div class="savings-card-val" id="resMonthlySaveFull">약 339만원</div>
-            </div>
-            <div class="savings-card">
-              <div>
-                <div class="savings-card-label">2. 부족분 절반 우선 준비 시 (50%)</div>
-                <div class="savings-card-sub">현실적 1차 목표 (지출 조정·근로 연장 병행)</div>
-              </div>
-              <div class="savings-card-val" id="resMonthlySaveHalf">약 169만원</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ⑤ 3층 연금 구조 -->
-      <section class="section-card" aria-labelledby="sec5-title">
-        <div class="section-header">
-          <div class="section-title-group">
-            <span class="section-num">⑤</span>
-            <div>
-              <h2 class="section-title" id="sec5-title">3층 연금 준비 구조 분석</h2>
-              <p class="section-subtitle">국민연금 · 퇴직연금/개별투자 · 개인연금의 역할과 비중</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="tier-grid">
-          <div class="tier-card tier-1">
-            <span class="tier-badge">1층 · 공적연금</span>
-            <div class="tier-name">국민연금</div>
-            <div class="tier-role">기초 노후소득 및 물가연동 종신 보장</div>
-            <div class="tier-amount" id="tier1Total">28,080만원</div>
-            <div class="tier-subinfo">
-              <span id="tier1Monthly">노후 월환산 109만원</span>
-              <span id="tier1Share">준비금의 85.5%</span>
-            </div>
-          </div>
-
-          <div class="tier-card tier-2">
-            <span class="tier-badge">2층 · 기업·자산</span>
-            <div class="tier-name">퇴직연금·개별투자</div>
-            <div class="tier-role">은퇴 직후 소득 공백기(크레바스) 완충</div>
-            <div class="tier-amount" id="tier2Total">4,750만원</div>
-            <div class="tier-subinfo">
-              <span id="tier2Monthly">노후 월환산 18만원</span>
-              <span id="tier2Share">준비금의 14.5%</span>
-            </div>
-          </div>
-
-          <div class="tier-card tier-3">
-            <span class="tier-badge">3층 · 사적연금</span>
-            <div class="tier-name">개인연금</div>
-            <div class="tier-role">부족 생활비 보완 및 여유 노후 현금흐름</div>
-            <div class="tier-amount" id="tier3Total">0만원</div>
-            <div class="tier-subinfo">
-              <span id="tier3Monthly">노후 월환산 0만원</span>
-              <span id="tier3Share">준비금의 0.0%</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="stacked-bar-wrap">
-          <div class="stacked-bar-label">
-            <span>총 준비자금 내 3층 연금 구성 비율</span>
-            <span id="stackedTotalLabel">합계 32,830만원</span>
-          </div>
-          <div class="stacked-track">
-            <div class="seg-1" id="seg1Bar" style="width: 85.5%;"></div>
-            <div class="seg-2" id="seg2Bar" style="width: 14.5%;"></div>
-            <div class="seg-3" id="seg3Bar" style="width: 0%;"></div>
-          </div>
-          <div class="stacked-legend">
-            <span><i class="legend-dot" style="background: var(--navy);"></i>1층 국민연금 <strong id="leg1Pct">85.5%</strong></span>
-            <span><i class="legend-dot" style="background: var(--royal);"></i>2층 퇴직연금·개별투자 <strong id="leg2Pct">14.5%</strong></span>
-            <span><i class="legend-dot" style="background: #0284c7;"></i>3층 개인연금 <strong id="leg3Pct">0.0%</strong></span>
-          </div>
-        </div>
-      </section>
-    </div>
-
-  </div>
-
-  <!-- ⑥ 간병보험 별도 카테고리 -->
-  <section class="care-section" aria-labelledby="sec6-title">
-    <div class="section-header">
-      <div class="section-title-group">
-        <span class="section-num">⑥</span>
-        <div>
-          <h2 class="section-title" id="sec6-title">간병보험 별도 점검 · 간병파산 경고</h2>
-          <p class="section-subtitle">노후 생활비와 완전히 별도로 준비해야 하는 고액 간병 리스크 시뮬레이션</p>
-        </div>
+    <!-- 왼쪽: 입력 패널 -->
+    <div class="panel">
+      <div class="section-head">
+        <h2><span class="sec-tag">02</span> 노후 진단 조건 입력</h2>
+        <span style="font-size:12px;font-weight:700;color:var(--royal);">금액 단위: 만원 (오늘 물가 기준)</span>
       </div>
-      <span class="stage-badge stage-danger">주의 · 별도 대비 필수</span>
+
+      <ol class="num-list">
+        <!-- 1. 기본 나이/기간 -->
+        <li class="num-block">
+          <div class="num-block-title">
+            <span class="circle-num">1</span>
+            <span>기본 나이 및 노후 기간</span>
+          </div>
+          <div class="input-grid-3">
+            <div class="field">
+              <label for="currentAge">현재 나이</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="currentAge" value="45" min="20" max="80" step="1">
+                <span class="input-unit">세</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="retireAge">은퇴 나이</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="retireAge" value="63" min="40" max="85" step="1">
+                <span class="input-unit">세</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="retireYears">노후 기간</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="retireYears" value="21.5" min="5" max="50" step="0.5">
+                <span class="input-unit">년</span>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- 2. 월 희망 생활비 + 예시표 -->
+        <li class="num-block">
+          <div class="num-block-title">
+            <span class="circle-num">2</span>
+            <span>월 희망 생활비 (오늘 물가 기준)</span>
+          </div>
+          <div class="field">
+            <label for="monthlyLiving">은퇴 후 매월 쓰고 싶은 생활비</label>
+            <div class="input-unit-wrap">
+              <input type="number" id="monthlyLiving" value="354" min="50" max="2000" step="1">
+              <span class="input-unit">만원</span>
+            </div>
+          </div>
+          <div class="retire-living-hint" id="retireLivingHint">
+            <span>은퇴 시점 물가 반영 시</span>
+            <strong id="retireLivingText">63세에는 월 624만원</strong>
+          </div>
+
+          <div class="preset-wrap">
+            <div class="preset-caption">
+              <span>생활비 예시표 (부부 현재 시점 기준 · 클릭하여 입력)</span>
+            </div>
+            <table class="preset-table">
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>생활 수준 설명</th>
+                  <th>월 생활비</th>
+                  <th>선택</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="preset-row" data-val="237">
+                  <td><strong>기본</strong></td>
+                  <td>최소 일상·필수 지출 중심</td>
+                  <td><strong>237만원</strong></td>
+                  <td><span class="preset-btn-badge">입력</span></td>
+                </tr>
+                <tr class="preset-row" data-val="318">
+                  <td><strong>중간</strong></td>
+                  <td>안정적 생활·여가 포함</td>
+                  <td><strong>318만원</strong></td>
+                  <td><span class="preset-btn-badge">입력</span></td>
+                </tr>
+                <tr class="preset-row" data-val="414">
+                  <td><strong>여유</strong></td>
+                  <td>여행·취미·의료 여유 포함</td>
+                  <td><strong>414만원</strong></td>
+                  <td><span class="preset-btn-badge">입력</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+
+        <!-- 3. 1층 국민연금 -->
+        <li class="num-block">
+          <div class="num-block-title">
+            <span class="circle-num">3</span>
+            <span>국민연금 (1층 공적연금)</span>
+          </div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="npMonthly">예상 월 수령액 (오늘 물가 기준)</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="npMonthly" value="120" min="0" max="500" step="1">
+                <span class="input-unit">만원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="npStart">수령 개시 나이</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="npStart" value="65" min="60" max="70" step="1">
+                <span class="input-unit">세</span>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- 4. 2층 퇴직·투자자산 -->
+        <li class="num-block">
+          <div class="num-block-title">
+            <span class="circle-num">4</span>
+            <span>퇴직·투자 자산 (2층 준비자산)</span>
+          </div>
+          <div class="field">
+            <label for="retireAsset">은퇴 시점 활용 가능한 퇴직금·금융자산 (오늘 물가 기준)</label>
+            <div class="input-unit-wrap">
+              <input type="number" id="retireAsset" value="4750" min="0" max="500000" step="10">
+              <span class="input-unit">만원</span>
+            </div>
+          </div>
+        </li>
+
+        <!-- 5. 3층 개인연금 -->
+        <li class="num-block">
+          <div class="num-block-title">
+            <span class="circle-num">5</span>
+            <span>개인연금 (3층 사적연금)</span>
+          </div>
+          <div class="input-grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="ppMonthly">예상 월 수령액 (오늘 물가 기준)</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="ppMonthly" value="0" min="0" max="1000" step="1">
+                <span class="input-unit">만원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ppStart">수령 개시 나이</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="ppStart" value="65" min="55" max="80" step="1">
+                <span class="input-unit">세</span>
+              </div>
+            </div>
+          </div>
+          <div class="input-grid-2" style="align-items:end;">
+            <div class="field">
+              <label>수령 방식</label>
+              <div class="seg-toggle" id="ppModeToggle">
+                <button type="button" data-mode="life" class="active">평생 수령</button>
+                <button type="button" data-mode="fixed">기간 확정</button>
+              </div>
+            </div>
+            <div class="field" id="ppDurationWrap" style="opacity:0.45;">
+              <label for="ppDuration">수령 기간 (기간 확정 시)</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="ppDuration" value="20" min="5" max="40" step="1" disabled>
+                <span class="input-unit">년</span>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- 6. 고정 가정 근거 -->
+        <li class="num-block">
+          <div class="num-block-title">
+            <span class="circle-num">6</span>
+            <span>적용 경제 가정 (고정값 및 근거)</span>
+          </div>
+          <div class="assumption-box">
+            <div class="assumption-row">
+              <strong>① 물가상승률 연 3.2% 고정</strong>
+              <span>장기 소비자물가 추이와 은퇴 가구의 식료품·의료비 등 체감 생활물가 상승률을 보수적으로 반영한 기준입니다.</span>
+            </div>
+            <div class="assumption-row">
+              <strong>② 투자수익률 연 3.7% 고정</strong>
+              <span>연금저축·IRP 등 장기 분산투자 기준의 안정적 중위험 기대수익률(세후·수수료 감안 보수적 수준)을 적용했습니다.</span>
+            </div>
+          </div>
+        </li>
+      </ol>
     </div>
 
-    <div class="care-warning-banner">
-      <div class="care-warning-title">⚠ 간병파산 위험 경고: 1대1 사적 간병 시 월 약 370만원, 24개월 누적 8,880만원 소요</div>
-      <p class="care-warning-text">
-        월 간병비(360만~450만원)는 부부 적정 월 생활비(354만원)를 상회합니다. 별도의 간병 재원이 없으면 어렵게 모아둔 연금과 주택·퇴직자산이 간병비로 가장 먼저 무너집니다.
-      </p>
+    <!-- 오른쪽: 결과 패널 (개편 핵심 순서 ①~⑤) -->
+    <div class="panel">
+      <div class="section-head">
+        <h2><span class="sec-tag royal">03</span> 노후 자금 진단 결과</h2>
+        <span style="font-size:12px;font-weight:700;color:var(--text-sub);" id="resultHorizonBadge">은퇴 63세 ~ 84.5세 (258개월)</span>
+      </div>
+
+      <div class="result-notice">
+        <span>💡</span>
+        <span>지금 당장 필요한 돈이 아니라 은퇴 기간에 쓸 총액을 오늘 물가로 나타낸 금액입니다.</span>
+      </div>
+
+      <ol class="result-stack">
+        <!-- ① 총 필요자금 -->
+        <li class="result-card card-need">
+          <div class="rc-header">
+            <div class="rc-title">
+              <span class="circle-num">1</span>
+              <span>총 필요자금</span>
+            </div>
+            <span class="rc-badge" id="needMonthsBadge">노후 258개월 기준</span>
+          </div>
+          <div class="dual-values">
+            <div class="val-box today">
+              <span class="val-label">오늘 물가 기준</span>
+              <div class="val-amount-lg" id="needToday">91,332만원</div>
+              <span class="val-sub" id="needTodaySub">약 9.13억원</span>
+            </div>
+            <div class="val-box future">
+              <span class="val-label" id="needFutureLabel">63세 시점 물가 기준</span>
+              <div class="val-amount-md" id="needFuture">161,012만원</div>
+              <span class="val-sub" id="needFutureSub">물가 연 3.2% · 18년 반영</span>
+            </div>
+          </div>
+          <div class="formula-line" id="formulaNeed">
+            <span class="f-tag">계산식</span>월생활비 354만원 × 노후 258개월 = 91,332만원
+          </div>
+        </li>
+
+        <!-- ② 총 준비자금 -->
+        <li class="result-card card-prep">
+          <div class="rc-header">
+            <div class="rc-title">
+              <span class="circle-num royal">2</span>
+              <span>총 준비자금</span>
+            </div>
+            <span class="rc-badge" id="coverageBadge">준비율(보완율) 35.9%</span>
+          </div>
+          <div class="dual-values">
+            <div class="val-box today">
+              <span class="val-label">오늘 물가 기준</span>
+              <div class="val-amount-lg royal-text" id="prepToday">32,830만원</div>
+              <span class="val-sub" id="prepTodaySub">약 3.28억원</span>
+            </div>
+            <div class="val-box future">
+              <span class="val-label" id="prepFutureLabel">63세 시점 물가 기준</span>
+              <div class="val-amount-md" id="prepFuture">57,877만원</div>
+              <span class="val-sub" id="prepFutureSub">물가 연 3.2% · 18년 반영</span>
+            </div>
+          </div>
+          <div class="formula-line" id="formulaPrep">
+            <span class="f-tag">계산식</span>국민연금 120만원 × 234개월 + 퇴직·투자 4,750만원 + 개인연금 0만원 = 32,830만원
+          </div>
+        </li>
+
+        <!-- ③ 부족자금 -->
+        <li class="result-card card-shortfall">
+          <div class="rc-header">
+            <div class="rc-title">
+              <span class="circle-num danger">3</span>
+              <span>부족자금</span>
+            </div>
+            <span class="rc-badge danger" id="shortfallBadge">추가 준비 필요</span>
+          </div>
+          <div class="dual-values">
+            <div class="val-box today danger-box">
+              <span class="val-label">오늘 물가 기준</span>
+              <div class="val-amount-lg danger-text" id="shortToday">58,502만원</div>
+              <span class="val-sub" id="shortTodaySub">약 5.85억원</span>
+            </div>
+            <div class="val-box future danger-box">
+              <span class="val-label" id="shortFutureLabel">63세 시점 물가 기준</span>
+              <div class="val-amount-md danger-text" id="shortFuture">103,135만원</div>
+              <span class="val-sub" id="shortFutureSub">물가 연 3.2% · 18년 반영</span>
+            </div>
+          </div>
+          <div class="formula-line" id="formulaShort">
+            <span class="f-tag">계산식</span>총 필요자금 91,332만원 − 총 준비자금 32,830만원 = 58,502만원
+          </div>
+        </li>
+
+        <!-- ④ 65세부터 월 수령액 인포그래픽 -->
+        <li class="result-card card-info">
+          <div class="rc-header">
+            <div class="rc-title">
+              <span class="circle-num royal">4</span>
+              <span>나이 구간별 월 수령액 인포그래픽</span>
+            </div>
+            <div class="seg-toggle" id="infoPriceToggle">
+              <button type="button" data-price="today" class="active">오늘 물가</button>
+              <button type="button" data-price="age">그 나이 물가</button>
+            </div>
+          </div>
+
+          <div class="info-headline" id="infoHeadline">65세부터 매월 <em>138만원</em>, 희망 생활비의 <em>39%</em></div>
+          <div class="info-sub" id="infoSubText">오늘 물가 기준으로 각 나이 구간의 월 연금·자산 수령액과 부족액을 비교합니다.</div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="lg-dot lg-np"></i>국민연금</span>
+            <span class="legend-item"><i class="lg-dot lg-rt"></i>퇴직·투자 월환산</span>
+            <span class="legend-item"><i class="lg-dot lg-pp"></i>개인연금</span>
+            <span class="legend-item"><i class="lg-dot lg-gap"></i>부족액</span>
+            <span class="legend-item"><i class="lg-target"></i>희망 생활비</span>
+          </div>
+
+          <div class="bar-groups" id="infoBarGroups"></div>
+        </li>
+
+        <!-- ⑤ 월 적립액 (전액 / 절반) -->
+        <li class="result-card card-save">
+          <div class="rc-header">
+            <div class="rc-title">
+              <span class="circle-num" style="background:var(--green);">5</span>
+              <span>부족자금 해결을 위한 월 적립액</span>
+            </div>
+            <span class="rc-badge green" id="savePeriodBadge">적립 기간 18년 (216개월) · 수익률 3.7%</span>
+          </div>
+
+          <div class="save-grid">
+            <div class="save-box full">
+              <span class="save-box-title">부족자금 100% 전액 준비 시</span>
+              <div class="save-box-amount" id="saveFull">월 339만원</div>
+              <span class="save-box-desc" id="saveFullDesc">은퇴 시점 부족자금 103,135만원을 연 3.7% 복리로 마련</span>
+            </div>
+            <div class="save-box half">
+              <span class="save-box-title">부족자금 50% 절반 우선 목표 시</span>
+              <div class="save-box-amount" id="saveHalf">월 169만원</div>
+              <span class="save-box-desc" id="saveHalfDesc">현실적 출발점 · 남은 절반은 은퇴 시기 조정·자산 재배분 병행</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. 3층 연금 구조 현황 -->
+  <section class="tier-section">
+    <div class="section-head">
+      <h2><span class="sec-tag">04</span> 대한민국 3층 연금 준비 현황</h2>
+      <span style="font-size:13px;font-weight:700;color:var(--text-sub);">공적연금·퇴직자산·개인연금의 균형 점검 (오늘 물가 기준)</span>
+    </div>
+    <ol class="tier-grid">
+      <li class="tier-card t1">
+        <div class="tier-top">
+          <span class="tier-name">1층. 국민연금</span>
+          <span class="tier-role">기본 생활 보장</span>
+        </div>
+        <div class="tier-amount" id="tier1Total">28,080만원</div>
+        <div class="tier-desc" id="tier1Desc">65세부터 19.5년간 월 120만원 수령 (준비자금의 85.5%)</div>
+      </li>
+      <li class="tier-card t2">
+        <div class="tier-top">
+          <span class="tier-name">2층. 퇴직·투자 자산</span>
+          <span class="tier-role">소득 공백·보완</span>
+        </div>
+        <div class="tier-amount" id="tier2Total">4,750만원</div>
+        <div class="tier-desc" id="tier2Desc">노후 258개월 분산 시 월 환산 18만원 (준비자금의 14.5%)</div>
+      </li>
+      <li class="tier-card t3">
+        <div class="tier-top">
+          <span class="tier-name">3층. 개인연금</span>
+          <span class="tier-role">여유·맞춤 보완</span>
+        </div>
+        <div class="tier-amount" id="tier3Total">0만원</div>
+        <div class="tier-desc" id="tier3Desc">현재 입력 없음 · 세액공제 연금저축/IRP·연금보험으로 보완 가능</div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 4. 간병보험 별도 카테고리 -->
+  <section class="care-section">
+    <div class="section-head">
+      <h2><span class="sec-tag danger">05</span> [별도 카테고리] 간병파산 진단 및 간병보험 대비</h2>
+      <span style="font-size:13px;font-weight:700;color:var(--danger);">생활비와 별도로 준비해야 하는 중대 리스크</span>
+    </div>
+
+    <div class="care-alert">
+      <strong>간병파산 경고: 치매·뇌졸중·장기요양 시 월 370만원 이상의 현금 유출</strong>
+      <p>장기 간병이 시작되면 본인의 노후 생활비와는 별개로 사적 간병인 비용·요양시설 비급여가 매월 발생합니다. 준비된 은퇴자금이 단 1~3년 만에 소진되는 '간병파산'을 막기 위해 별도의 간병 보장을 점검해야 합니다.</p>
     </div>
 
     <div class="care-grid">
-      <div class="care-input-panel">
-        <ol class="numbered-list">
-          <li class="input-item" style="background: var(--white);">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num" style="background: var(--red-main);">1</span>예상 월 간병비</span>
-              <span class="item-hint">1대1 간병 평균 약 370만원</span>
-            </div>
-            <div class="input-wrap">
-              <input type="number" id="careMonthly" value="370" min="0" max="2000" step="10">
+      <div class="care-calc-box">
+        <div class="num-block-title" style="margin-bottom:2px;">
+          <span class="circle-num danger">A</span>
+          <span>간병 자금 부족액 시뮬레이션</span>
+        </div>
+
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="careMonthly">예상 월 간병비</label>
+            <div class="input-unit-wrap">
+              <input type="number" id="careMonthly" value="370" min="50" max="1500" step="10">
               <span class="input-unit">만원</span>
             </div>
-          </li>
-
-          <li class="input-item" style="background: var(--white);">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num" style="background: var(--red-main);">2</span>예상 간병 기간 선택</span>
-              <span class="item-hint">12 / 24 / 36개월 중 선택</span>
-            </div>
-            <div class="period-btn-group" role="group" aria-label="간병 기간 선택">
-              <button type="button" class="period-btn" data-months="12">12개월 (1년)</button>
-              <button type="button" class="period-btn active" data-months="24">24개월 (2년)</button>
-              <button type="button" class="period-btn" data-months="36">36개월 (3년)</button>
-            </div>
-          </li>
-
-          <li class="input-item" style="background: var(--white);">
-            <div class="input-item-head">
-              <span class="item-label"><span class="item-num" style="background: var(--red-main);">3</span>간병보험 예상 총 보장액</span>
-              <span class="item-hint">가입된 간병인 사용일당·장기요양 진단비 합계</span>
-            </div>
-            <div class="input-wrap">
-              <input type="number" id="careCoverage" value="0" min="0" max="100000" step="100">
+          </div>
+          <div class="field">
+            <label for="careCoverage">기존 간병 보장액 (총액)</label>
+            <div class="input-unit-wrap">
+              <input type="number" id="careCoverage" value="0" min="0" max="50000" step="100">
               <span class="input-unit">만원</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>예상 간병 기간 선택</label>
+          <div class="period-btns" id="carePeriodBtns">
+            <button type="button" class="period-btn" data-months="12">12개월 (1년)</button>
+            <button type="button" class="period-btn active" data-months="24">24개월 (2년)</button>
+            <button type="button" class="period-btn" data-months="36">36개월 (3년)</button>
+          </div>
+        </div>
+
+        <div class="care-result-strip">
+          <div class="care-res-item">
+            <span class="care-res-label">총 예상 간병비</span>
+            <div class="care-res-val" id="careTotalCost">8,880만원</div>
+          </div>
+          <div class="care-res-item">
+            <span class="care-res-label">기존 보장액</span>
+            <div class="care-res-val" id="careCovDisp">0만원</div>
+          </div>
+          <div class="care-res-item short">
+            <span class="care-res-label">간병 부족자금</span>
+            <div class="care-res-val" id="careShortfall">8,880만원</div>
+          </div>
+        </div>
+        <div class="formula-line" id="careFormulaLine">
+          <span class="f-tag">계산식</span>월 간병비 370만원 × 24개월 − 기존 보장액 0만원 = 부족 8,880만원
+        </div>
+      </div>
+
+      <div class="care-steps-box">
+        <div class="care-steps-title">간병파산 예방을 위한 대비법 4단계</div>
+        <ol class="care-step-list">
+          <li class="care-step-item">
+            <span class="circle-num danger">1</span>
+            <div>
+              <strong>1단계. 국민건강보험·노인장기요양보험 한계 파악</strong>
+              <span>공적 제도는 본인부담금과 비급여 간병인 비용(일 12~15만원 수준)을 전액 보장하지 못함을 인지합니다.</span>
+            </div>
+          </li>
+          <li class="care-step-item">
+            <span class="circle-num danger">2</span>
+            <div>
+              <strong>2단계. 기존 보험의 간병·치매·장기요양 특약 점검</strong>
+              <span>현재 가입된 보장성 보험에 간병인 사용일당, 장기요양등급(1~5등급·인지지원등급) 진단비가 있는지 확인합니다.</span>
+            </div>
+          </li>
+          <li class="care-step-item">
+            <span class="circle-num danger">3</span>
+            <div>
+              <strong>3단계. 간병 전용 보장(일당형 + 진단비형) 조합 설계</strong>
+              <span>실제 간병인 고용 시 현금 흐름을 막아주는 간병인 지원·사용일당과 중증 치매·장기요양 진단비를 균형 있게 준비합니다.</span>
+            </div>
+          </li>
+          <li class="care-step-item">
+            <span class="circle-num danger">4</span>
+            <div>
+              <strong>4단계. 노후 생활비 계좌와 간병 비상자금 분리 관리</strong>
+              <span>연금 수령 계좌가 간병비로 잠식되지 않도록 건강할 때 미리 보장성 보험으로 위험을 이전하고 비상유동성을 확보합니다.</span>
             </div>
           </li>
         </ol>
       </div>
-
-      <div class="care-result-panel">
-        <div>
-          <h3 style="font-size: 16px; font-weight: 800; color: var(--red-dark); margin-bottom: 12px;">예상 간병비 부족액 산출</h3>
-          <div class="care-summary-rows">
-            <div class="care-row">
-              <span>예상 월 간병비</span>
-              <strong id="careResMonthly">370만원 / 월</strong>
-            </div>
-            <div class="care-row">
-              <span>적용 간병 기간</span>
-              <strong id="careResMonths">24개월</strong>
-            </div>
-            <div class="care-row">
-              <span>총 예상 간병비</span>
-              <strong id="careResTotal" style="color: var(--red-dark); font-size: 16px;">8,880만원</strong>
-            </div>
-            <div class="care-row">
-              <span>간병보험 예상 보장액</span>
-              <strong id="careResCov" style="color: var(--royal);">0만원</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="care-shortfall-box">
-          <div>
-            <div class="care-shortfall-label">예상 부족 간병비 (본인·가족 부담)</div>
-            <div style="font-size: 12px; opacity: 0.9;" id="careResRatioNote">총 예상 간병비의 100.0% 미준비</div>
-          </div>
-          <div class="care-shortfall-val" id="careResShortfall">8,880만원</div>
-        </div>
-      </div>
     </div>
-
-    <!-- 대비법 4단계 -->
-    <h3 style="font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 12px;">간병 리스크 대비법 4단계</h3>
-    <div class="care-steps-grid">
-      <div class="care-step-card">
-        <span class="care-step-num">1단계</span>
-        <div class="care-step-title">공적 제도 우선 파악</div>
-        <p class="care-step-desc">노인장기요양보험 등급 기준과 재가·시설 급여, 본인부담금 상한 구조를 먼저 확인합니다.</p>
-      </div>
-      <div class="care-step-card">
-        <span class="care-step-num">2단계</span>
-        <div class="care-step-title">간병 전용 비상자금 분리</div>
-        <p class="care-step-desc">생활비 연금 계좌와 분리된 의료·간병 목적의 유동성 예비자금을 별도로 확보합니다.</p>
-      </div>
-      <div class="care-step-card">
-        <span class="care-step-num">3단계</span>
-        <div class="care-step-title">간병보험 보완 설계</div>
-        <p class="care-step-desc">간병인 사용일당·간병인 지원·장기요양등급 진단비/생활자금 특약의 보장 한도와 면책기간을 점검합니다.</p>
-      </div>
-      <div class="care-step-card">
-        <span class="care-step-num">4단계</span>
-        <div class="care-step-title">가족 간 역할·의사 사전 합의</div>
-        <p class="care-step-desc">건강할 때 선호하는 돌봄 형태(재가·요양시설)와 재원 사용 원칙을 가족과 미리 공유합니다.</p>
-      </div>
-    </div>
-
-    <div class="care-policy-notice">
-      <strong>[정책 안내] 요양병원 간병 급여화 2027년 상반기 시범사업 예정:</strong>
-      정부는 요양병원 간병비 부담 완화를 위해 2027년 상반기 간병 급여화 시범사업을 추진할 예정입니다. 다만 초기에는 중증 환자 중심의 단계적 적용 및 본인부담금이 존재할 수 있으므로, 급여화 여부와 무관하게 개인별 간병 재원 대비를 병행하는 것이 안전합니다.
-    </div>
-  </section>
-
-  <!-- ⑦ 저장 -->
-  <section class="section-card" aria-labelledby="sec7-title">
-    <div class="section-header">
-      <div class="section-title-group">
-        <span class="section-num">⑦</span>
-        <div>
-          <h2 class="section-title" id="sec7-title">A4 3페이지 진단 리포트 저장</h2>
-          <p class="section-subtitle">A4 세로(794×1123px) 고해상도 3장 구성으로 PNG 이미지 3개 또는 PDF 1개 파일로 저장합니다</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="export-pages-info">
-      <div class="page-info-chip"><strong>1장 (A4)</strong>입력 조건 요약 · 핵심 진단 결과 · 막대 비교</div>
-      <div class="page-info-chip"><strong>2장 (A4)</strong>3층 연금 구조 분석 · 월 적립 목표(전액/절반)</div>
-      <div class="page-info-chip"><strong>3장 (A4)</strong>간병파산 시뮬레이션 · 대비법 4단계 · 산출 근거</div>
-    </div>
-
-    <div class="export-actions">
-      <button type="button" class="btn-export btn-pdf" id="btnSavePdf">A4 PDF 저장 (3페이지)</button>
-      <button type="button" class="btn-export btn-png" id="btnSavePng">장별 PNG 저장 (3장)</button>
-    </div>
-
-    <div class="export-status" id="exportStatus" aria-live="polite"></div>
-    <div class="export-error" id="exportError" role="alert"></div>
   </section>
 
 </main>
 
 <!-- 하단 고정 주의 문구 -->
 <footer class="fixed-disclaimer">
-  본 자료는 가정에 따른 참고용 추정치이며 실제 연금액·수익을 보장하지 않습니다. 세금·수수료는 반영하지 않았습니다. 국민연금은 국민연금공단에서 확인하시고, 가입 전 상품설명서와 약관을 확인하세요.
+  <div><strong>[유의사항]</strong> 본 계산 결과는 물가상승률 연 3.2%, 투자수익률 연 3.7% 고정 가정을 바탕으로 산출한 시뮬레이션이며, 실제 세금·건보료·시장 수익률 및 연금 제도 개편에 따라 달라질 수 있습니다.</div>
+  <div>참고용 진단 자료 · 최종 의사결정은 전문가 상담 및 공단 예상연금 조회를 병행하세요.</div>
 </footer>
 
-<!-- 화면 밖 A4 3페이지 렌더링 영역 (794x1123px) -->
-<div class="export-stage" id="exportStage" aria-hidden="true">
-
-  <!-- A4 1페이지: 입력·결과 -->
-  <div class="a4-page" id="a4Page1">
-    <div>
-      <div class="a4-header">
-        <div>
-          <div class="a4-header-title">노후 연금·간병 자금 정밀 진단 리포트</div>
-          <div class="a4-header-sub">1장. 입력 조건 요약 및 노후자금 핵심 진단 결과 (단위: 만원, 현재가치 기준)</div>
-        </div>
-        <span class="a4-page-tag" id="a4Date1">기준일</span>
-      </div>
-
-      <div class="a4-body">
-        <div class="a4-block">
-          <div class="a4-block-title">1. 입력 조건 요약</div>
-          <table class="a4-table">
-            <tbody>
-              <tr>
-                <th>현재 나이 / 은퇴 나이</th>
-                <td id="p1Ages">-</td>
-                <th>노후 기간 (종료연령)</th>
-                <td id="p1RetirePeriod">-</td>
-              </tr>
-              <tr>
-                <th>은퇴 후 월 생활비</th>
-                <td id="p1MonthlyCost">-</td>
-                <th>국민연금 (월액 / 개시)</th>
-                <td id="p1Np">-</td>
-              </tr>
-              <tr>
-                <th>퇴직연금·개별투자</th>
-                <td id="p1RetireInvest">-</td>
-                <th>개인연금 (월액 / 방식)</th>
-                <td id="p1Pp">-</td>
-              </tr>
-              <tr>
-                <th>고정 물가상승률</th>
-                <td>연 3.2% (최근 5년 평균)</td>
-                <th>고정 예상수익률</th>
-                <td>연 3.7% (최근 5년 평균)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="a4-block white-bg">
-          <div class="a4-block-title">2. 핵심 노후자금 진단 결과</div>
-          <div class="a4-kpi-row" style="margin-bottom: 14px;">
-            <div class="a4-kpi dark">
-              <div class="a4-kpi-lbl">총 부족자금 (현재가치)</div>
-              <div class="a4-kpi-val" id="p1Shortfall">-</div>
-              <div class="a4-kpi-sub" id="p1ShortfallM">-</div>
-            </div>
-            <div class="a4-kpi blue">
-              <div class="a4-kpi-lbl">총 준비자금 (현재가치)</div>
-              <div class="a4-kpi-val" id="p1Prepared">-</div>
-              <div class="a4-kpi-sub" id="p1PreparedM">-</div>
-            </div>
-            <div class="a4-kpi">
-              <div class="a4-kpi-lbl">총 필요자금 (현재가치)</div>
-              <div class="a4-kpi-val" id="p1Needed">-</div>
-              <div class="a4-kpi-sub" id="p1NeededM">-</div>
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; background:#f8f5ef; border:1px solid #e2dcd0; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
-            <span style="font-size:13px; font-weight:800; color:#0f2347;">현재 노후자금 보완율 및 진단 단계</span>
-            <span style="font-size:14px; font-weight:900; color:#1d4ed8;" id="p1StageText">-</span>
-          </div>
-
-          <div class="bar-compare-list">
-            <div class="bar-row">
-              <div class="bar-meta"><span>총 필요자금</span><span id="p1BarNeededTxt">-</span></div>
-              <div class="bar-track"><div class="bar-fill fill-needed" style="width:100%;"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-meta"><span>총 준비자금</span><span id="p1BarPrepTxt">-</span></div>
-              <div class="bar-track"><div class="bar-fill fill-prepared" id="p1BarPrepFill" style="width:0%;"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-meta"><span>총 부족자금</span><span id="p1BarShortTxt">-</span></div>
-              <div class="bar-track"><div class="bar-fill fill-shortfall" id="p1BarShortFill" style="width:0%;"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="a4-block">
-          <div class="a4-block-title">3. 핵심 노후 리스크 점검 포인트</div>
-          <ul style="padding-left:18px; font-size:12.5px; color:#1f2937; display:flex; flex-direction:column; gap:6px;">
-            <li><strong>장수 리스크:</strong> 은퇴 후 21.5년 동안 월급 없이 258번의 생활비를 스스로 조달해야 합니다.</li>
-            <li><strong>소득 공백기:</strong> 63세 은퇴 후 65세 국민연금 개시 전 2년간의 소득 공백 대비가 필요합니다.</li>
-            <li><strong>통계 지표:</strong> 노인 빈곤율 38.6%, 연금 수급 노인 절반 월 50만원 이하, 월 간병비(360만~450만원) &gt; 부부 생활비(354만원).</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="a4-footer">
-      <div class="a4-footer-disclaimer">본 자료는 가정에 따른 참고용 추정치이며 실제 연금액·수익을 보장하지 않습니다. 세금·수수료는 반영하지 않았습니다. 국민연금은 국민연금공단에서 확인하시고, 가입 전 상품설명서와 약관을 확인하세요.</div>
-      <div class="a4-footer-page">1 / 3 페이지</div>
-    </div>
-  </div>
-
-  <!-- A4 2페이지: 3층 연금·월 적립 -->
-  <div class="a4-page" id="a4Page2">
-    <div>
-      <div class="a4-header">
-        <div>
-          <div class="a4-header-title">노후 연금·간병 자금 정밀 진단 리포트</div>
-          <div class="a4-header-sub">2장. 3층 연금 구조 분석 및 부족자금 월 적립 전략</div>
-        </div>
-        <span class="a4-page-tag" id="a4Date2">기준일</span>
-      </div>
-
-      <div class="a4-body">
-        <div class="a4-block white-bg">
-          <div class="a4-block-title">1. 3층 연금 준비 현황 상세</div>
-          <table class="a4-table">
-            <thead>
-              <tr>
-                <th style="width:20%;">구분</th>
-                <th style="width:28%;">핵심 역할</th>
-                <th style="width:20%;">준비자금 (현재가치)</th>
-                <th style="width:16%;">노후 월환산</th>
-                <th style="width:16%;">준비금 비중</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1층 국민연금</td>
-                <td>기초 생활비·물가연동 종신</td>
-                <td id="p2T1Amt">-</td>
-                <td id="p2T1Mon">-</td>
-                <td id="p2T1Pct">-</td>
-              </tr>
-              <tr>
-                <td>2층 퇴직·투자</td>
-                <td>은퇴 직후 소득 공백기 완충</td>
-                <td id="p2T2Amt">-</td>
-                <td id="p2T2Mon">-</td>
-                <td id="p2T2Pct">-</td>
-              </tr>
-              <tr>
-                <td>3층 개인연금</td>
-                <td>부족 생활비·여유 자금 보완</td>
-                <td id="p2T3Amt">-</td>
-                <td id="p2T3Mon">-</td>
-                <td id="p2T3Pct">-</td>
-              </tr>
-              <tr style="background:#eff6ff;">
-                <td><strong>총 준비자금 합계</strong></td>
-                <td><strong>3층 연금 통합 준비액</strong></td>
-                <td id="p2TotAmt">-</td>
-                <td id="p2TotMon">-</td>
-                <td><strong>100.0%</strong></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div style="margin-top:14px;">
-            <div style="font-size:12px; font-weight:700; color:#0f2347; margin-bottom:6px;">3층 연금 구성 비율 막대</div>
-            <div class="stacked-track">
-              <div class="seg-1" id="p2Seg1" style="width:0%;"></div>
-              <div class="seg-2" id="p2Seg2" style="width:0%;"></div>
-              <div class="seg-3" id="p2Seg3" style="width:0%;"></div>
-            </div>
-            <div class="stacked-legend" style="margin-top:8px;">
-              <span><i class="legend-dot" style="background:#0f2347;"></i>1층 국민연금 <strong id="p2Leg1">-</strong></span>
-              <span><i class="legend-dot" style="background:#1d4ed8;"></i>2층 퇴직연금·개별투자 <strong id="p2Leg2">-</strong></span>
-              <span><i class="legend-dot" style="background:#0284c7;"></i>3층 개인연금 <strong id="p2Leg3">-</strong></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="a4-block">
-          <div class="a4-block-title">2. 부족자금 해결을 위한 월 적립 목표</div>
-          <p style="font-size:12.5px; color:#374151; margin-bottom:12px;" id="p2SaveDesc">-</p>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-            <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:16px;">
-              <div style="font-size:12px; font-weight:700; color:#0f2347;">부족자금 전액(100%) 준비 시</div>
-              <div style="font-size:24px; font-weight:900; color:#1d4ed8; margin:6px 0;" id="p2SaveFull">-</div>
-              <div style="font-size:11.5px; color:#4b5563;">은퇴 시점 물가(연 3.2%) 반영 부족액을 연 3.7% 복리 적립으로 전액 마련</div>
-            </div>
-            <div style="background:#ffffff; border:1.5px solid #e2dcd0; border-radius:10px; padding:16px;">
-              <div style="font-size:12px; font-weight:700; color:#0f2347;">부족자금 절반(50%) 우선 준비 시</div>
-              <div style="font-size:24px; font-weight:900; color:#0f2347; margin:6px 0;" id="p2SaveHalf">-</div>
-              <div style="font-size:11.5px; color:#4b5563;">1차 실행 목표로 적립 시작 후 지출 조정·근로기간 연장 등 병행 권장</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="a4-block white-bg">
-          <div class="a4-block-title">3. 월 생활비 수준별 참고 기준 (부부 · 현재 시점 기준)</div>
-          <table class="a4-table">
-            <tbody>
-              <tr>
-                <th>1. 기본 생활</th>
-                <td>월 237만원 (최소 필수 의식주·공과금 중심)</td>
-              </tr>
-              <tr>
-                <th>2. 중간 생활</th>
-                <td>월 318만원 (표준적인 일상을 유지하는 수준)</td>
-              </tr>
-              <tr>
-                <th>3. 여유 있는 생활</th>
-                <td>월 414만원 (여행·취미·경조사·건강관리 포함)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="a4-footer">
-      <div class="a4-footer-disclaimer">본 자료는 가정에 따른 참고용 추정치이며 실제 연금액·수익을 보장하지 않습니다. 세금·수수료는 반영하지 않았습니다. 국민연금은 국민연금공단에서 확인하시고, 가입 전 상품설명서와 약관을 확인하세요.</div>
-      <div class="a4-footer-page">2 / 3 페이지</div>
-    </div>
-  </div>
-
-  <!-- A4 3페이지: 간병·근거 -->
-  <div class="a4-page" id="a4Page3">
-    <div>
-      <div class="a4-header">
-        <div>
-          <div class="a4-header-title">노후 연금·간병 자금 정밀 진단 리포트</div>
-          <div class="a4-header-sub">3장. 간병파산 리스크 시뮬레이션, 대비법 및 산출 근거</div>
-        </div>
-        <span class="a4-page-tag" id="a4Date3">기준일</span>
-      </div>
-
-      <div class="a4-body">
-        <div class="a4-block red-bg">
-          <div class="a4-block-title">1. 간병파산 경고 및 부족 간병비 시뮬레이션</div>
-          <p style="font-size:12px; color:#7f1d1d; margin-bottom:10px;">
-            1대1 사적 간병 시 월 약 370만원(24개월 8,880만원)이 소요되어 부부 생활비(354만원)를 초과합니다. 간병비는 연금부터 무너뜨리므로 별도 대비가 필수입니다.
-          </p>
-          <table class="a4-table" style="background:#ffffff;">
-            <tbody>
-              <tr>
-                <th>예상 월 간병비</th>
-                <td id="p3CareMon">-</td>
-                <th>예상 간병 기간</th>
-                <td id="p3CarePer">-</td>
-              </tr>
-              <tr>
-                <th>총 예상 간병비</th>
-                <td id="p3CareTot">-</td>
-                <th>간병보험 예상 보장액</th>
-                <td id="p3CareCov">-</td>
-              </tr>
-              <tr style="background:#fee2e2;">
-                <th style="background:#fecaca; color:#991b1b;">예상 부족 간병비</th>
-                <td colspan="3" style="color:#991b1b; font-size:15px;" id="p3CareShort">-</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="a4-block white-bg">
-          <div class="a4-block-title">2. 간병 리스크 대비법 4단계 및 정책 안내</div>
-          <ol style="padding-left:18px; font-size:12px; color:#1f2937; display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
-            <li><strong>1단계 (공적 제도 파악):</strong> 노인장기요양보험 등급 기준과 재가·시설 급여 구조를 우선 확인합니다.</li>
-            <li><strong>2단계 (비상자금 분리):</strong> 노후 생활비 연금 계좌와 분리된 의료·간병 전용 유동성 자금을 마련합니다.</li>
-            <li><strong>3단계 (간병보험 보완):</strong> 간병인 사용일당·지원 특약 및 장기요양 진단비·생활자금 한도를 점검합니다.</li>
-            <li><strong>4단계 (가족 사전 합의):</strong> 건강할 때 희망 돌봄 형태와 재원 활용 원칙을 가족과 미리 공유합니다.</li>
-          </ol>
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px; font-size:11.5px; color:#0f2347;">
-            <strong>[정책 안내]</strong> 요양병원 간병 급여화 2027년 상반기 시범사업 예정. 초기 중증 환자 중심 적용 및 본인부담금이 발생할 수 있으므로 개인별 사전 대비가 필요합니다.
-          </div>
-        </div>
-
-        <div class="a4-block">
-          <div class="a4-block-title">3. 산출 근거 및 적용 가정</div>
-          <ul style="padding-left:18px; font-size:11.5px; color:#374151; display:flex; flex-direction:column; gap:5px;">
-            <li><strong>현재가치 기준 계산:</strong> 노후 개월수 N = 노후기간×12, 종료연령 E = 은퇴나이+노후기간, 총 필요자금 = 월생활비×N.</li>
-            <li><strong>연금 합산:</strong> 국민연금 = 월액×12×max(0, E−max(은퇴,개시)), 개인연금 = 월액×12×수령년수(평생 또는 기간 확정), 총 준비자금 = 국민연금+개인연금+퇴직연금·개별투자.</li>
-            <li><strong>월 적립금 산출:</strong> 적립개월 n=(은퇴−현재)×12, 월이율 i=1.037^(1/12)−1, 부족자금에 물가상승률 연 3.2%를 반영한 은퇴 시점 미래가치를 연 3.7% 복리 적립으로 환산.</li>
-            <li><strong>경제 가정 근거:</strong> 물가상승률 3.2%·수익률 3.7%는 최근 5년 평균 고정값이며 과거 평균치로 미래 수익을 보장하지 않습니다.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="a4-footer">
-      <div class="a4-footer-disclaimer">본 자료는 가정에 따른 참고용 추정치이며 실제 연금액·수익을 보장하지 않습니다. 세금·수수료는 반영하지 않았습니다. 국민연금은 국민연금공단에서 확인하시고, 가입 전 상품설명서와 약관을 확인하세요.</div>
-      <div class="a4-footer-page">3 / 3 페이지</div>
-    </div>
-  </div>
-
+<!-- A4 세로 3장 내보내기 전용 오프스크린 스테이지 -->
+<div id="a4-export-stage" aria-hidden="true">
+  <div class="a4-page" id="a4-page-1"></div>
+  <div class="a4-page" id="a4-page-2"></div>
+  <div class="a4-page" id="a4-page-3"></div>
 </div>
 
 <script>
-(function () {
-  'use strict';
-
-  const INFLATION_RATE = 0.032;
-  const RETURN_RATE = 0.037;
+(function() {
+  const INF = 0.032;
+  const RET = 0.037;
 
   const state = {
-    ppMode: 'term', // 'lifetime' | 'term'
+    currentAge: 45,
+    retireAge: 63,
+    retireYears: 21.5,
+    monthlyLiving: 354,
+    npMonthly: 120,
+    npStart: 65,
+    retireAsset: 4750,
+    ppMonthly: 0,
+    ppStart: 65,
+    ppMode: 'life', // 'life' | 'fixed'
+    ppDuration: 20,
+    infoPriceMode: 'today', // 'today' | 'age'
+    careMonthly: 370,
     careMonths: 24,
-    isExporting: false,
-    lastResult: null
+    careCoverage: 0
   };
 
-  const el = {
+  const els = {
     currentAge: document.getElementById('currentAge'),
     retireAge: document.getElementById('retireAge'),
     retireYears: document.getElementById('retireYears'),
-    monthlyCost: document.getElementById('monthlyCost'),
+    monthlyLiving: document.getElementById('monthlyLiving'),
     npMonthly: document.getElementById('npMonthly'),
-    npStartAge: document.getElementById('npStartAge'),
-    retireInvest: document.getElementById('retireInvest'),
+    npStart: document.getElementById('npStart'),
+    retireAsset: document.getElementById('retireAsset'),
     ppMonthly: document.getElementById('ppMonthly'),
-    ppStartAge: document.getElementById('ppStartAge'),
-    ppTermYears: document.getElementById('ppTermYears'),
-    ppModeLife: document.getElementById('ppModeLife'),
-    ppModeTerm: document.getElementById('ppModeTerm'),
-
-    endAgeHint: document.getElementById('endAgeHint'),
-    npYearsHint: document.getElementById('npYearsHint'),
-    ppYearsHint: document.getElementById('ppYearsHint'),
-
-    coverageStageBadge: document.getElementById('coverageStageBadge'),
-    resShortfallTotal: document.getElementById('resShortfallTotal'),
-    resShortfallMonthly: document.getElementById('resShortfallMonthly'),
-    resPreparedTotal: document.getElementById('resPreparedTotal'),
-    resPreparedMonthly: document.getElementById('resPreparedMonthly'),
-    resNeededTotal: document.getElementById('resNeededTotal'),
-    resNeededMeta: document.getElementById('resNeededMeta'),
-    resCoverageRate: document.getElementById('resCoverageRate'),
-
-    barNeededText: document.getElementById('barNeededText'),
-    barPreparedText: document.getElementById('barPreparedText'),
-    barShortfallText: document.getElementById('barShortfallText'),
-    barPreparedFill: document.getElementById('barPreparedFill'),
-    barShortfallFill: document.getElementById('barShortfallFill'),
-
-    savingsPeriodTag: document.getElementById('savingsPeriodTag'),
-    resMonthlySaveFull: document.getElementById('resMonthlySaveFull'),
-    resMonthlySaveHalf: document.getElementById('resMonthlySaveHalf'),
-
-    tier1Total: document.getElementById('tier1Total'),
-    tier1Monthly: document.getElementById('tier1Monthly'),
-    tier1Share: document.getElementById('tier1Share'),
-    tier2Total: document.getElementById('tier2Total'),
-    tier2Monthly: document.getElementById('tier2Monthly'),
-    tier2Share: document.getElementById('tier2Share'),
-    tier3Total: document.getElementById('tier3Total'),
-    tier3Monthly: document.getElementById('tier3Monthly'),
-    tier3Share: document.getElementById('tier3Share'),
-
-    stackedTotalLabel: document.getElementById('stackedTotalLabel'),
-    seg1Bar: document.getElementById('seg1Bar'),
-    seg2Bar: document.getElementById('seg2Bar'),
-    seg3Bar: document.getElementById('seg3Bar'),
-    leg1Pct: document.getElementById('leg1Pct'),
-    leg2Pct: document.getElementById('leg2Pct'),
-    leg3Pct: document.getElementById('leg3Pct'),
-
+    ppStart: document.getElementById('ppStart'),
+    ppDuration: document.getElementById('ppDuration'),
+    ppDurationWrap: document.getElementById('ppDurationWrap'),
+    ppModeToggle: document.getElementById('ppModeToggle'),
+    infoPriceToggle: document.getElementById('infoPriceToggle'),
     careMonthly: document.getElementById('careMonthly'),
     careCoverage: document.getElementById('careCoverage'),
-    careResMonthly: document.getElementById('careResMonthly'),
-    careResMonths: document.getElementById('careResMonths'),
-    careResTotal: document.getElementById('careResTotal'),
-    careResCov: document.getElementById('careResCov'),
-    careResShortfall: document.getElementById('careResShortfall'),
-    careResRatioNote: document.getElementById('careResRatioNote'),
-
-    btnSavePdf: document.getElementById('btnSavePdf'),
+    carePeriodBtns: document.getElementById('carePeriodBtns'),
+    btnReset: document.getElementById('btnReset'),
     btnSavePng: document.getElementById('btnSavePng'),
-    exportStatus: document.getElementById('exportStatus'),
-    exportError: document.getElementById('exportError')
+    btnSavePdf: document.getElementById('btnSavePdf')
   };
 
-  function numVal(input, fallback) {
-    const v = parseFloat(input.value);
-    if (!Number.isFinite(v) || v < 0) return fallback;
-    return v;
+  function fmt(num) {
+    return Math.round(num).toLocaleString('ko-KR');
   }
 
-  function fmtInt(n) {
-    return Math.round(n).toLocaleString('ko-KR');
-  }
-
-  function fmtPct(n) {
-    return (Math.round(n * 10) / 10).toFixed(1) + '%';
-  }
-
-  function getCoverageStage(rate) {
-    if (rate < 30) return { label: '1단계 · 매우 부족', cls: 'stage-danger' };
-    if (rate < 50) return { label: '2단계 · 부족', cls: 'stage-warning' };
-    if (rate < 70) return { label: '3단계 · 보통(보완 필요)', cls: 'stage-warning' };
-    if (rate < 90) return { label: '4단계 · 양호', cls: 'stage-good' };
-    return { label: '5단계 · 안정', cls: 'stage-safe' };
-  }
-
-  function updatePresetHighlight(cost) {
-    document.querySelectorAll('.preset-row').forEach(function (row) {
-      const c = parseFloat(row.getAttribute('data-cost'));
-      if (c === cost) {
-        row.classList.add('selected');
-      } else {
-        row.classList.remove('selected');
-      }
-    });
-  }
-
-  function calculateAll() {
-    const currentAge = numVal(el.currentAge, 0);
-    const retireAge = numVal(el.retireAge, 0);
-    const retireYears = numVal(el.retireYears, 0);
-    const monthlyCost = numVal(el.monthlyCost, 0);
-    const npMonthly = numVal(el.npMonthly, 0);
-    const npStartAge = numVal(el.npStartAge, 0);
-    const retireInvest = numVal(el.retireInvest, 0);
-    const ppMonthly = numVal(el.ppMonthly, 0);
-    const ppStartAge = numVal(el.ppStartAge, 0);
-    const ppTermYears = numVal(el.ppTermYears, 0);
-
-    // Core Pension Formulas (unit: 만원, 현재가치)
-    const N = retireYears * 12;
-    const E = retireAge + retireYears;
-    const needed = monthlyCost * N;
-
-    const npStartEff = Math.max(retireAge, npStartAge);
-    const npReceiveYears = Math.max(0, E - npStartEff);
-    const npTotal = npMonthly * 12 * npReceiveYears;
-    const npGapYears = Math.max(0, npStartAge - retireAge);
-
-    const S = Math.max(retireAge, ppStartAge);
-    let ppReceiveYears = 0;
-    if (state.ppMode === 'lifetime') {
-      ppReceiveYears = Math.max(0, E - S);
-    } else {
-      ppReceiveYears = Math.max(0, Math.min(E, ppStartAge + ppTermYears) - S);
+  function fmtEok(man) {
+    if (man <= 0) return '0원';
+    if (man >= 10000) {
+      return '약 ' + (man / 10000).toFixed(2) + '억원';
     }
-    const ppTotal = ppMonthly * 12 * ppReceiveYears;
+    return fmt(man) + '만원';
+  }
 
-    const prepared = npTotal + ppTotal + retireInvest;
-    const shortfall = Math.max(0, needed - prepared);
+  function fmtAge(age) {
+    return Number.isInteger(age) ? age + '세' : age.toFixed(1) + '세';
+  }
 
-    const monthlyPrepared = N > 0 ? prepared / N : 0;
-    const monthlyShortfall = N > 0 ? shortfall / N : 0;
-    const coverageRate = needed > 0 ? (prepared / needed) * 100 : (prepared > 0 ? 100 : 0);
+  function compute() {
+    const cur = Math.max(1, Number(state.currentAge) || 45);
+    const ret = Math.max(cur, Number(state.retireAge) || 63);
+    const rYears = Math.max(1, Number(state.retireYears) || 21.5);
+    const mLiving = Math.max(0, Number(state.monthlyLiving) || 0);
+    const npM = Math.max(0, Number(state.npMonthly) || 0);
+    const npS = Math.max(50, Number(state.npStart) || 65);
+    const rAsset = Math.max(0, Number(state.retireAsset) || 0);
+    const ppM = Math.max(0, Number(state.ppMonthly) || 0);
+    const ppS = Math.max(40, Number(state.ppStart) || 65);
+    const ppDur = Math.max(1, Number(state.ppDuration) || 20);
 
-    // Monthly Savings Formula
-    const saveYears = Math.max(0, retireAge - currentAge);
-    const n = saveYears * 12;
-    const i = Math.pow(1 + RETURN_RATE, 1 / 12) - 1;
+    const yearsToRetire = Math.max(0, ret - cur);
+    const inflFactor = Math.pow(1 + INF, yearsToRetire);
+
+    const N = rYears * 12;
+    const E = ret + rYears;
+
+    const need = mLiving * N;
+    const needFV = need * inflFactor;
+    const mLivingFV = mLiving * inflFactor;
+
+    const npYears = Math.max(0, E - Math.max(ret, npS));
+    const npMonths = npYears * 12;
+    const npTotal = npM * 12 * npYears;
+
+    const S = Math.max(ret, ppS);
+    let ppYears = 0;
+    if (state.ppMode === 'life') {
+      ppYears = Math.max(0, E - S);
+    } else {
+      ppYears = Math.max(0, Math.min(E, ppS + ppDur) - S);
+    }
+    const ppMonths = ppYears * 12;
+    const ppTotal = ppM * 12 * ppYears;
+
+    const prep = npTotal + ppTotal + rAsset;
+    const prepFV = prep * inflFactor;
+
+    const shortfall = Math.max(0, need - prep);
+    const shortfallFV = shortfall * inflFactor;
+
+    const coverageRate = need > 0 ? (prep / need) * 100 : 0;
+
+    // 월 적립액: n=(은퇴-현재)*12, i=1.037^(1/12)-1, 부족*1.032^(n/12)*i/((1+i)^n-1)
+    const n = yearsToRetire * 12;
+    const i = Math.pow(1 + RET, 1 / 12) - 1;
     let monthlySaveFull = 0;
-    if (shortfall > 0 && n > 0) {
-      const fvShortfall = shortfall * Math.pow(1 + INFLATION_RATE, n / 12);
+    if (n > 0 && shortfall > 0) {
       const denom = Math.pow(1 + i, n) - 1;
-      monthlySaveFull = denom > 0 ? (fvShortfall * i) / denom : 0;
+      monthlySaveFull = denom > 0 ? (shortfall * Math.pow(1 + INF, n / 12) * i) / denom : 0;
     }
     const monthlySaveHalf = monthlySaveFull / 2;
 
-    // 3-Tier Shares
-    const t1Share = prepared > 0 ? (npTotal / prepared) * 100 : 0;
-    const t2Share = prepared > 0 ? (retireInvest / prepared) * 100 : 0;
-    const t3Share = prepared > 0 ? (ppTotal / prepared) * 100 : 0;
-    const t1Mon = N > 0 ? npTotal / N : 0;
-    const t2Mon = N > 0 ? retireInvest / N : 0;
-    const t3Mon = N > 0 ? ppTotal / N : 0;
-
-    // Care Insurance Calculation
-    const careMonthly = numVal(el.careMonthly, 0);
-    const careMonths = state.careMonths;
-    const careCoverage = numVal(el.careCoverage, 0);
-    const careTotal = careMonthly * careMonths;
-    const careShortfall = Math.max(0, careTotal - careCoverage);
-    const careShortRatio = careTotal > 0 ? (careShortfall / careTotal) * 100 : 0;
-
-    const stage = getCoverageStage(coverageRate);
-
-    state.lastResult = {
-      currentAge, retireAge, retireYears, N, E, monthlyCost,
-      npMonthly, npStartAge, npReceiveYears, npGapYears, npTotal,
-      retireInvest, ppMonthly, ppStartAge, ppTermYears, ppReceiveYears, ppTotal,
-      needed, prepared, shortfall, monthlyPrepared, monthlyShortfall, coverageRate, stage,
-      saveYears, n, monthlySaveFull, monthlySaveHalf,
-      t1Share, t2Share, t3Share, t1Mon, t2Mon, t3Mon,
-      careMonthly, careMonths, careCoverage, careTotal, careShortfall, careShortRatio
-    };
-
-    // Update Input Hints
-    el.endAgeHint.textContent = '예상 종료연령 ' + E.toFixed(1).replace(/\.0$/, '') + '세 (' + Math.round(N) + '개월)';
-    el.npYearsHint.textContent = '수령기간 ' + npReceiveYears.toFixed(1).replace(/\.0$/, '') + '년' + (npGapYears > 0 ? ' · ' + npGapYears + '년 공백' : ' · 공백 없음');
-    el.ppYearsHint.textContent = '수령기간 ' + ppReceiveYears.toFixed(1).replace(/\.0$/, '') + '년 (' + (state.ppMode === 'lifetime' ? '평생' : '기간 확정') + ')';
-    updatePresetHighlight(monthlyCost);
-
-    // Update Main Result KPIs
-    el.coverageStageBadge.textContent = stage.label + ' (' + fmtPct(coverageRate) + ')';
-    el.coverageStageBadge.className = 'stage-badge ' + stage.cls;
-
-    el.resShortfallTotal.textContent = fmtInt(shortfall) + '만원';
-    el.resShortfallMonthly.textContent = fmtInt(monthlyShortfall) + '만원';
-    el.resPreparedTotal.textContent = fmtInt(prepared) + '만원';
-    el.resPreparedMonthly.textContent = fmtInt(monthlyPrepared) + '만원';
-    el.resNeededTotal.textContent = fmtInt(needed) + '만원';
-    el.resNeededMeta.textContent = '월 ' + fmtInt(monthlyCost) + '만원 × ' + Math.round(N) + '개월';
-    el.resCoverageRate.textContent = fmtPct(coverageRate);
-
-    // Bar Compare
-    const prepBarPct = Math.min(100, Math.max(0, coverageRate));
-    const shortPct = needed > 0 ? (shortfall / needed) * 100 : 0;
-    const shortBarPct = Math.min(100, Math.max(0, shortPct));
-
-    el.barNeededText.textContent = fmtInt(needed) + '만원 (100.0%)';
-    el.barPreparedText.textContent = fmtInt(prepared) + '만원 (' + fmtPct(coverageRate) + ')';
-    el.barShortfallText.textContent = fmtInt(shortfall) + '만원 (' + fmtPct(shortPct) + ')';
-    el.barPreparedFill.style.width = prepBarPct + '%';
-    el.barShortfallFill.style.width = shortBarPct + '%';
-
-    // Monthly Savings
-    if (shortfall <= 0) {
-      el.savingsPeriodTag.textContent = '부족자금 없음 · 목표 달성';
-      el.resMonthlySaveFull.textContent = '0만원';
-      el.resMonthlySaveHalf.textContent = '0만원';
-    } else if (n <= 0) {
-      el.savingsPeriodTag.textContent = '적립기간 0개월 (은퇴 시점 도달)';
-      el.resMonthlySaveFull.textContent = '즉시 준비 필요';
-      el.resMonthlySaveHalf.textContent = '즉시 준비 필요';
-    } else {
-      el.savingsPeriodTag.textContent = '적립기간 ' + saveYears + '년 (' + Math.round(n) + '개월) · 물가 3.2% / 수익률 3.7%';
-      el.resMonthlySaveFull.textContent = '약 ' + fmtInt(monthlySaveFull) + '만원';
-      el.resMonthlySaveHalf.textContent = '약 ' + fmtInt(monthlySaveHalf) + '만원';
+    // 구간별 월 수령액 계산 (은퇴 ~ E)
+    const rtMonthly = N > 0 ? rAsset / N : 0;
+    const breakSet = new Set([ret, E]);
+    if (npS > ret && npS < E) breakSet.add(npS);
+    if (ppM > 0 && ppS > ret && ppS < E) breakSet.add(ppS);
+    if (ppM > 0 && state.ppMode === 'fixed') {
+      const ppEnd = ppS + ppDur;
+      if (ppEnd > ret && ppEnd < E) breakSet.add(ppEnd);
     }
+    const points = Array.from(breakSet).sort((a, b) => a - b);
 
-    // 3-Tier Pension
-    el.tier1Total.textContent = fmtInt(npTotal) + '만원';
-    el.tier1Monthly.textContent = '노후 월환산 ' + fmtInt(t1Mon) + '만원';
-    el.tier1Share.textContent = '준비금의 ' + fmtPct(t1Share);
+    const segments = [];
+    for (let idx = 0; idx < points.length - 1; idx++) {
+      const a = points[idx];
+      const b = points[idx + 1];
+      const mid = (a + b) / 2;
+      const hasNp = mid >= npS;
+      const hasPp = ppM > 0 && mid >= ppS && (state.ppMode === 'life' || mid < ppS + ppDur);
 
-    el.tier2Total.textContent = fmtInt(retireInvest) + '만원';
-    el.tier2Monthly.textContent = '노후 월환산 ' + fmtInt(t2Mon) + '만원';
-    el.tier2Share.textContent = '준비금의 ' + fmtPct(t2Share);
+      const npVal = hasNp ? npM : 0;
+      const rtVal = rtMonthly;
+      const ppVal = hasPp ? ppM : 0;
+      const recvVal = npVal + rtVal + ppVal;
+      const gapVal = Math.max(0, mLiving - recvVal);
+      const ageInfl = Math.pow(1 + INF, Math.max(0, a - cur));
 
-    el.tier3Total.textContent = fmtInt(ppTotal) + '만원';
-    el.tier3Monthly.textContent = '노후 월환산 ' + fmtInt(t3Mon) + '만원';
-    el.tier3Share.textContent = '준비금의 ' + fmtPct(t3Share);
-
-    el.stackedTotalLabel.textContent = '합계 ' + fmtInt(prepared) + '만원';
-    el.seg1Bar.style.width = t1Share + '%';
-    el.seg2Bar.style.width = t2Share + '%';
-    el.seg3Bar.style.width = t3Share + '%';
-    el.leg1Pct.textContent = fmtPct(t1Share);
-    el.leg2Pct.textContent = fmtPct(t2Share);
-    el.leg3Pct.textContent = fmtPct(t3Share);
-
-    // Care Insurance
-    el.careResMonthly.textContent = fmtInt(careMonthly) + '만원 / 월';
-    el.careResMonths.textContent = careMonths + '개월';
-    el.careResTotal.textContent = fmtInt(careTotal) + '만원';
-    el.careResCov.textContent = fmtInt(careCoverage) + '만원';
-    el.careResShortfall.textContent = fmtInt(careShortfall) + '만원';
-    el.careResRatioNote.textContent = careShortfall > 0
-      ? '총 예상 간병비의 ' + fmtPct(careShortRatio) + ' 미준비'
-      : '예상 간병비 전액 보장 준비 완료';
-  }
-
-  function syncExportPages() {
-    const r = state.lastResult;
-    if (!r) return;
-    const today = new Date();
-    const dateStr = '기준일 ' + today.getFullYear() + '.' + String(today.getMonth() + 1).padStart(2, '0') + '.' + String(today.getDate()).padStart(2, '0');
-
-    document.getElementById('a4Date1').textContent = dateStr;
-    document.getElementById('a4Date2').textContent = dateStr;
-    document.getElementById('a4Date3').textContent = dateStr;
-
-    // Page 1
-    document.getElementById('p1Ages').textContent = r.currentAge + '세 / ' + r.retireAge + '세';
-    document.getElementById('p1RetirePeriod').textContent = r.retireYears + '년 (종료 ' + r.E.toFixed(1).replace(/\.0$/, '') + '세, ' + Math.round(r.N) + '개월)';
-    document.getElementById('p1MonthlyCost').textContent = '월 ' + fmtInt(r.monthlyCost) + '만원';
-    document.getElementById('p1Np').textContent = '월 ' + fmtInt(r.npMonthly) + '만원 / ' + r.npStartAge + '세 개시';
-    document.getElementById('p1RetireInvest').textContent = fmtInt(r.retireInvest) + '만원';
-    document.getElementById('p1Pp').textContent = '월 ' + fmtInt(r.ppMonthly) + '만원 / ' + r.ppStartAge + '세 (' + (state.ppMode === 'lifetime' ? '평생' : r.ppTermYears + '년') + ')';
-
-    document.getElementById('p1Shortfall').textContent = fmtInt(r.shortfall) + '만원';
-    document.getElementById('p1ShortfallM').textContent = '매월 부족 ' + fmtInt(r.monthlyShortfall) + '만원';
-    document.getElementById('p1Prepared').textContent = fmtInt(r.prepared) + '만원';
-    document.getElementById('p1PreparedM').textContent = '매월 환산 ' + fmtInt(r.monthlyPrepared) + '만원';
-    document.getElementById('p1Needed').textContent = fmtInt(r.needed) + '만원';
-    document.getElementById('p1NeededM').textContent = '월 ' + fmtInt(r.monthlyCost) + '만원 × ' + Math.round(r.N) + '개월';
-
-    document.getElementById('p1StageText').textContent = r.stage.label + ' · 보완율 ' + fmtPct(r.coverageRate);
-
-    const shortPct = r.needed > 0 ? (r.shortfall / r.needed) * 100 : 0;
-    document.getElementById('p1BarNeededTxt').textContent = fmtInt(r.needed) + '만원 (100.0%)';
-    document.getElementById('p1BarPrepTxt').textContent = fmtInt(r.prepared) + '만원 (' + fmtPct(r.coverageRate) + ')';
-    document.getElementById('p1BarShortTxt').textContent = fmtInt(r.shortfall) + '만원 (' + fmtPct(shortPct) + ')';
-    document.getElementById('p1BarPrepFill').style.width = Math.min(100, Math.max(0, r.coverageRate)) + '%';
-    document.getElementById('p1BarShortFill').style.width = Math.min(100, Math.max(0, shortPct)) + '%';
-
-    // Page 2
-    document.getElementById('p2T1Amt').textContent = fmtInt(r.npTotal) + '만원';
-    document.getElementById('p2T1Mon').textContent = fmtInt(r.t1Mon) + '만원/월';
-    document.getElementById('p2T1Pct').textContent = fmtPct(r.t1Share);
-
-    document.getElementById('p2T2Amt').textContent = fmtInt(r.retireInvest) + '만원';
-    document.getElementById('p2T2Mon').textContent = fmtInt(r.t2Mon) + '만원/월';
-    document.getElementById('p2T2Pct').textContent = fmtPct(r.t2Share);
-
-    document.getElementById('p2T3Amt').textContent = fmtInt(r.ppTotal) + '만원';
-    document.getElementById('p2T3Mon').textContent = fmtInt(r.t3Mon) + '만원/월';
-    document.getElementById('p2T3Pct').textContent = fmtPct(r.t3Share);
-
-    document.getElementById('p2TotAmt').textContent = fmtInt(r.prepared) + '만원';
-    document.getElementById('p2TotMon').textContent = fmtInt(r.monthlyPrepared) + '만원/월';
-
-    document.getElementById('p2Seg1').style.width = r.t1Share + '%';
-    document.getElementById('p2Seg2').style.width = r.t2Share + '%';
-    document.getElementById('p2Seg3').style.width = r.t3Share + '%';
-    document.getElementById('p2Leg1').textContent = fmtPct(r.t1Share);
-    document.getElementById('p2Leg2').textContent = fmtPct(r.t2Share);
-    document.getElementById('p2Leg3').textContent = fmtPct(r.t3Share);
-
-    if (r.shortfall <= 0) {
-      document.getElementById('p2SaveDesc').textContent = '현재 준비자금이 총 필요자금을 충족하여 추가 월 적립이 필요하지 않습니다.';
-      document.getElementById('p2SaveFull').textContent = '월 0만원';
-      document.getElementById('p2SaveHalf').textContent = '월 0만원';
-    } else if (r.n <= 0) {
-      document.getElementById('p2SaveDesc').textContent = '은퇴 시점에 도달하여 적립기간이 0개월입니다. 보유자산 재배치 및 지출 조정이 필요합니다.';
-      document.getElementById('p2SaveFull').textContent = '즉시 준비';
-      document.getElementById('p2SaveHalf').textContent = '즉시 준비';
-    } else {
-      document.getElementById('p2SaveDesc').textContent = '적립기간 ' + r.saveYears + '년(' + Math.round(r.n) + '개월) 동안 연 3.2% 물가상승 및 연 3.7% 예상수익률을 적용한 월 적립 목표입니다.';
-      document.getElementById('p2SaveFull').textContent = '약 ' + fmtInt(r.monthlySaveFull) + '만원/월';
-      document.getElementById('p2SaveHalf').textContent = '약 ' + fmtInt(r.monthlySaveHalf) + '만원/월';
-    }
-
-    // Page 3
-    document.getElementById('p3CareMon').textContent = fmtInt(r.careMonthly) + '만원 / 월';
-    document.getElementById('p3CarePer').textContent = r.careMonths + '개월';
-    document.getElementById('p3CareTot').textContent = fmtInt(r.careTotal) + '만원';
-    document.getElementById('p3CareCov').textContent = fmtInt(r.careCoverage) + '만원';
-    document.getElementById('p3CareShort').textContent = fmtInt(r.careShortfall) + '만원 (' + fmtPct(r.careShortRatio) + ' 미준비)';
-  }
-
-  function setExportBusy(busy, message) {
-    state.isExporting = busy;
-    el.btnSavePdf.disabled = busy;
-    el.btnSavePng.disabled = busy;
-    el.exportStatus.textContent = message || '';
-    if (busy) {
-      el.exportError.classList.remove('show');
-      el.exportError.textContent = '';
-    }
-  }
-
-  function showExportError(msg) {
-    el.exportError.textContent = '저장 오류: ' + msg;
-    el.exportError.classList.add('show');
-  }
-
-  async function renderA4Canvas(pageId) {
-    const node = document.getElementById(pageId);
-    return await window.html2canvas(node, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      width: 794,
-      height: 1123,
-      windowWidth: 794,
-      windowHeight: 1123
-    });
-  }
-
-  function sleep(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
-  }
-
-  async function handleSavePng() {
-    if (state.isExporting) return;
-    setExportBusy(true, 'A4 3페이지 PNG 이미지를 생성하고 있습니다...');
-    try {
-      if (typeof window.html2canvas !== 'function') {
-        throw new Error('html2canvas 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.');
+      let label = '';
+      if (idx === points.length - 2) {
+        label = `${fmtAge(a)} 이후 (${fmtAge(a)}~${fmtAge(b)})`;
+      } else {
+        const endDisp = Number.isInteger(b) ? (b - 1) + '세' : fmtAge(b);
+        label = a === b - 1 ? `${fmtAge(a)}` : `${fmtAge(a)}~${endDisp}`;
       }
-      syncExportPages();
-      const pages = [
-        { id: 'a4Page1', name: '노후연금진단_1장_입력결과.png' },
-        { id: 'a4Page2', name: '노후연금진단_2장_3층연금월적립.png' },
-        { id: 'a4Page3', name: '노후연금진단_3장_간병근거.png' }
-      ];
-      for (let idx = 0; idx < pages.length; idx++) {
-        el.exportStatus.textContent = 'PNG 생성 중 (' + (idx + 1) + ' / 3)...';
-        const canvas = await renderA4Canvas(pages[idx].id);
-        const dataUrl = canvas.toDataURL('image/png');
+
+      segments.push({
+        start: a,
+        end: b,
+        label,
+        np: npVal,
+        rt: rtVal,
+        pp: ppVal,
+        recv: recvVal,
+        gap: gapVal,
+        target: mLiving,
+        ageInfl
+      });
+    }
+
+    // 대표 구간 (국민연금 개시 나이 기준, 없으면 마지막 구간)
+    const mainSeg = segments.find(seg => seg.start >= npS) || segments[segments.length - 1];
+
+    // 간병 계산
+    const careM = Math.max(0, Number(state.careMonthly) || 0);
+    const careMo = Math.max(1, Number(state.careMonths) || 24);
+    const careCov = Math.max(0, Number(state.careCoverage) || 0);
+    const careTotal = careM * careMo;
+    const careShort = Math.max(0, careTotal - careCov);
+
+    return {
+      cur, ret, rYears, mLiving, npM, npS, rAsset, ppM, ppS, ppDur,
+      yearsToRetire, inflFactor, N, E,
+      need, needFV, mLivingFV,
+      npYears, npMonths, npTotal,
+      ppYears, ppMonths, ppTotal,
+      prep, prepFV, shortfall, shortfallFV, coverageRate,
+      n, monthlySaveFull, monthlySaveHalf,
+      rtMonthly, segments, mainSeg,
+      careM, careMo, careCov, careTotal, careShort
+    };
+  }
+
+  function renderBarsHTML(d, priceMode) {
+    return d.segments.map(seg => {
+      const factor = priceMode === 'age' ? seg.ageInfl : 1;
+      const npV = seg.np * factor;
+      const rtV = seg.rt * factor;
+      const ppV = seg.pp * factor;
+      const recvV = seg.recv * factor;
+      const targetV = seg.target * factor;
+      const gapV = Math.max(0, targetV - recvV);
+
+      const scaleMax = Math.max(targetV, recvV, 1);
+      const npW = (npV / scaleMax) * 100;
+      const rtW = (rtV / scaleMax) * 100;
+      const ppW = (ppV / scaleMax) * 100;
+      const gapW = (gapV / scaleMax) * 100;
+      const targetPos = Math.min(100, (targetV / scaleMax) * 100);
+
+      const ageTag = priceMode === 'age' ? ` · ${fmtAge(seg.start)} 물가` : '';
+      return `
+        <div class="bar-group">
+          <div class="bg-top">
+            <span class="bg-age">${seg.label}${ageTag}</span>
+            <span class="bg-summary">
+              월 수령 <strong class="recv">${fmt(recvV)}만원</strong> ·
+              ${gapV > 0.5 ? `부족 <strong class="short">${fmt(gapV)}만원</strong>` : `<strong style="color:#059669;">목표 달성</strong>`}
+            </span>
+          </div>
+          <div class="stacked-track-wrap">
+            <div class="target-dashed-line" style="left:${targetPos}%;">
+              <span class="target-dashed-label">희망 ${fmt(targetV)}만</span>
+            </div>
+            <div class="stacked-track">
+              ${npV > 0 ? `<div class="seg-bar seg-np" style="width:${npW}%;">${npW >= 11 ? fmt(npV) + '만' : ''}</div>` : ''}
+              ${rtV > 0 ? `<div class="seg-bar seg-rt" style="width:${rtW}%;">${rtW >= 9 ? fmt(rtV) + '만' : ''}</div>` : ''}
+              ${ppV > 0 ? `<div class="seg-bar seg-pp" style="width:${ppW}%;">${ppW >= 11 ? fmt(ppV) + '만' : ''}</div>` : ''}
+              ${gapV > 0.5 ? `<div class="seg-bar seg-gap" style="width:${gapW}%;">${gapW >= 14 ? '부족 ' + fmt(gapV) + '만' : ''}</div>` : ''}
+            </div>
+          </div>
+          <div class="bg-breakdown">
+            <span>국민연금 ${fmt(npV)}만</span>
+            <span>· 퇴직·투자 월환산 ${fmt(rtV)}만</span>
+            ${ppV > 0 ? `<span>· 개인연금 ${fmt(ppV)}만</span>` : ''}
+            <span>· 희망 생활비 ${fmt(targetV)}만</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function render() {
+    const d = compute();
+
+    // 월생활비 아래 은퇴 시점 안내
+    document.getElementById('retireLivingText').textContent = `${d.ret}세에는 월 ${fmt(d.mLivingFV)}만원`;
+
+    // 생활비 예시표 active 표시
+    document.querySelectorAll('.preset-row').forEach(row => {
+      row.classList.toggle('active', Number(row.dataset.val) === d.mLiving);
+    });
+
+    // 결과 헤더
+    document.getElementById('resultHorizonBadge').textContent = `은퇴 ${d.ret}세 ~ ${fmtAge(d.E)} (${fmt(d.N)}개월)`;
+
+    // ① 총 필요자금
+    document.getElementById('needMonthsBadge').textContent = `노후 ${fmt(d.N)}개월 기준`;
+    document.getElementById('needToday').textContent = `${fmt(d.need)}만원`;
+    document.getElementById('needTodaySub').textContent = fmtEok(d.need);
+    document.getElementById('needFutureLabel').textContent = `${d.ret}세 시점 물가 기준`;
+    document.getElementById('needFuture').textContent = `${fmt(d.needFV)}만원`;
+    document.getElementById('needFutureSub').textContent = `물가 연 3.2% · ${d.yearsToRetire}년 반영`;
+    document.getElementById('formulaNeed').innerHTML =
+      `<span class="f-tag">계산식</span>월생활비 ${fmt(d.mLiving)}만원 × 노후 ${fmt(d.N)}개월 = ${fmt(d.need)}만원`;
+
+    // ② 총 준비자금
+    document.getElementById('coverageBadge').textContent = `준비율(보완율) ${d.coverageRate.toFixed(1)}%`;
+    document.getElementById('prepToday').textContent = `${fmt(d.prep)}만원`;
+    document.getElementById('prepTodaySub').textContent = fmtEok(d.prep);
+    document.getElementById('prepFutureLabel').textContent = `${d.ret}세 시점 물가 기준`;
+    document.getElementById('prepFuture').textContent = `${fmt(d.prepFV)}만원`;
+    document.getElementById('prepFutureSub').textContent = `물가 연 3.2% · ${d.yearsToRetire}년 반영`;
+    document.getElementById('formulaPrep').innerHTML =
+      `<span class="f-tag">계산식</span>국민연금 ${fmt(d.npM)}만원 × ${fmt(d.npMonths)}개월 + 퇴직·투자 ${fmt(d.rAsset)}만원 + 개인연금 ${fmt(d.ppTotal)}만원 = ${fmt(d.prep)}만원`;
+
+    // ③ 부족자금
+    document.getElementById('shortfallBadge').textContent = d.shortfall > 0 ? '추가 준비 필요' : '목표 자금 충족';
+    document.getElementById('shortToday').textContent = `${fmt(d.shortfall)}만원`;
+    document.getElementById('shortTodaySub').textContent = fmtEok(d.shortfall);
+    document.getElementById('shortFutureLabel').textContent = `${d.ret}세 시점 물가 기준`;
+    document.getElementById('shortFuture').textContent = `${fmt(d.shortfallFV)}만원`;
+    document.getElementById('shortFutureSub').textContent = `물가 연 3.2% · ${d.yearsToRetire}년 반영`;
+    document.getElementById('formulaShort').innerHTML =
+      `<span class="f-tag">계산식</span>총 필요자금 ${fmt(d.need)}만원 − 총 준비자금 ${fmt(d.prep)}만원 = ${fmt(d.shortfall)}만원`;
+
+    // ④ 인포그래픽
+    const ms = d.mainSeg;
+    const mainFactor = state.infoPriceMode === 'age' ? ms.ageInfl : 1;
+    const mainRecv = ms.recv * mainFactor;
+    const mainTarget = ms.target * mainFactor;
+    const mainRatio = mainTarget > 0 ? Math.round((mainRecv / mainTarget) * 100) : 0;
+
+    document.getElementById('infoHeadline').innerHTML =
+      `${fmtAge(ms.start)}부터 매월 <em>${fmt(mainRecv)}만원</em>, 희망 생활비의 <em>${mainRatio}%</em>`;
+    document.getElementById('infoSubText').textContent =
+      state.infoPriceMode === 'age'
+        ? '각 구간 시작 나이 시점의 물가(연 3.2% 복리)를 반영한 월 수령액과 부족액입니다.'
+        : '오늘 물가 기준으로 각 나이 구간의 월 연금·자산 수령액과 부족액을 비교합니다.';
+    document.getElementById('infoBarGroups').innerHTML = renderBarsHTML(d, state.infoPriceMode);
+
+    // ⑤ 월 적립액
+    document.getElementById('savePeriodBadge').textContent =
+      `적립 기간 ${d.yearsToRetire}년 (${fmt(d.n)}개월) · 수익률 3.7%`;
+    document.getElementById('saveFull').textContent = `월 ${fmt(d.monthlySaveFull)}만원`;
+    document.getElementById('saveFullDesc').textContent =
+      d.n > 0
+        ? `${d.ret}세 시점 부족자금 ${fmt(d.shortfallFV)}만원을 연 3.7% 복리로 마련`
+        : '은퇴 시점에 도달하여 적립 기간이 0개월입니다.';
+    document.getElementById('saveHalf').textContent = `월 ${fmt(d.monthlySaveHalf)}만원`;
+    document.getElementById('saveHalfDesc').textContent =
+      '현실적 출발점 · 남은 절반은 은퇴 시기 조정·자산 재배분 병행';
+
+    // 3층 연금
+    const t1Pct = d.prep > 0 ? ((d.npTotal / d.prep) * 100).toFixed(1) : '0.0';
+    const t2Pct = d.prep > 0 ? ((d.rAsset / d.prep) * 100).toFixed(1) : '0.0';
+    const t3Pct = d.prep > 0 ? ((d.ppTotal / d.prep) * 100).toFixed(1) : '0.0';
+
+    document.getElementById('tier1Total').textContent = `${fmt(d.npTotal)}만원`;
+    document.getElementById('tier1Desc').textContent =
+      `${d.npS}세부터 ${d.npYears}년간 월 ${fmt(d.npM)}만원 수령 (준비자금의 ${t1Pct}%)`;
+    document.getElementById('tier2Total').textContent = `${fmt(d.rAsset)}만원`;
+    document.getElementById('tier2Desc').textContent =
+      `노후 ${fmt(d.N)}개월 분산 시 월 환산 ${fmt(d.rtMonthly)}만원 (준비자금의 ${t2Pct}%)`;
+    document.getElementById('tier3Total').textContent = `${fmt(d.ppTotal)}만원`;
+    document.getElementById('tier3Desc').textContent =
+      d.ppTotal > 0
+        ? `${d.ppS}세부터 ${d.ppYears}년간 월 ${fmt(d.ppM)}만원 수령 (준비자금의 ${t3Pct}%)`
+        : '현재 입력 없음 · 세액공제 연금저축/IRP·연금보험으로 보완 가능';
+
+    // 간병보험 별도 카테고리
+    document.getElementById('careTotalCost').textContent = `${fmt(d.careTotal)}만원`;
+    document.getElementById('careCovDisp').textContent = `${fmt(d.careCov)}만원`;
+    document.getElementById('careShortfall').textContent = `${fmt(d.careShort)}만원`;
+    document.getElementById('careFormulaLine').innerHTML =
+      `<span class="f-tag">계산식</span>월 간병비 ${fmt(d.careM)}만원 × ${d.careMo}개월 − 기존 보장액 ${fmt(d.careCov)}만원 = 부족 ${fmt(d.careShort)}만원`;
+
+    return d;
+  }
+
+  // A4 3페이지 HTML 생성 (내보내기 직전 호출)
+  function buildA4Pages() {
+    const d = compute();
+    const todayStr = new Date().toLocaleDateString('ko-KR');
+    const ms = d.mainSeg;
+    const mainFactor = state.infoPriceMode === 'age' ? ms.ageInfl : 1;
+    const mainRecv = ms.recv * mainFactor;
+    const mainTarget = ms.target * mainFactor;
+    const mainRatio = mainTarget > 0 ? Math.round((mainRecv / mainTarget) * 100) : 0;
+
+    // Page 1: 니즈환기 + 입력 요약 + ① 필요 ② 준비 ③ 부족
+    document.getElementById('a4-page-1').innerHTML = `
+      <div>
+        <div class="a4-head">
+          <div>
+            <h2>노후 연금·간병 종합 진단 리포트</h2>
+            <div style="font-size:12px;color:#dbeafe;margin-top:3px;">진단 기준일: ${todayStr} · 물가 3.2% / 수익률 3.7% 고정</div>
+          </div>
+          <span class="a4-page-no">1 / 3 페이지</span>
+        </div>
+        <div class="a4-body">
+          <div class="a4-box">
+            <div class="a4-box-title"><span>1. 노후 3대 위험 및 입력 조건 요약</span><span>은퇴 ${d.ret}세 ~ ${fmtAge(d.E)} (${fmt(d.N)}개월)</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;font-size:11.5px;">
+              <div style="background:#fff;padding:8px 10px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#1d4ed8;">위험 1. 장수·소득공백</strong><br>평균 노후 ${d.rYears}년, 은퇴~연금개시 공백
+              </div>
+              <div style="background:#fff;padding:8px 10px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#1d4ed8;">위험 2. 화폐가치 하락</strong><br>연 3.2% 물가 (${d.yearsToRetire}년 후 ${d.inflFactor.toFixed(2)}배)
+              </div>
+              <div style="background:#fff;padding:8px 10px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#dc2626;">위험 3. 간병비 충격</strong><br>월 ${fmt(d.careM)}만원 별도 현금 유출 위험
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11.5px;background:#fff;padding:10px;border-radius:8px;border:1px solid #cbd5e1;">
+              <div><span style="color:#64748b;">현재/은퇴</span><br><strong>${d.cur}세 / ${d.ret}세</strong></div>
+              <div><span style="color:#64748b;">월 희망생활비</span><br><strong>${fmt(d.mLiving)}만 → ${fmt(d.mLivingFV)}만</strong></div>
+              <div><span style="color:#64748b;">국민연금</span><br><strong>월 ${fmt(d.npM)}만 (${d.npS}세)</strong></div>
+              <div><span style="color:#64748b;">퇴직·투자 / 개인</span><br><strong>${fmt(d.rAsset)}만 / 월 ${fmt(d.ppM)}만</strong></div>
+            </div>
+          </div>
+
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #1d4ed8;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700;color:#0e1e3a;">
+            안내: 지금 당장 필요한 돈이 아니라 은퇴 기간에 쓸 총액을 오늘 물가로 나타낸 금액입니다.
+          </div>
+
+          <div class="a4-box white" style="border-top:4px solid #0e1e3a;">
+            <div class="a4-box-title"><span>① 총 필요자금</span><span style="color:#1d4ed8;">노후 ${fmt(d.N)}개월</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div style="background:#f8f5ef;padding:12px;border-radius:8px;">
+                <div style="font-size:11px;color:#475569;font-weight:700;">오늘 물가 기준</div>
+                <div style="font-size:24px;font-weight:900;color:#0e1e3a;">${fmt(d.need)}만원</div>
+              </div>
+              <div style="background:#eff6ff;padding:12px;border-radius:8px;">
+                <div style="font-size:11px;color:#475569;font-weight:700;">${d.ret}세 시점 물가 기준</div>
+                <div style="font-size:20px;font-weight:800;color:#1d4ed8;">${fmt(d.needFV)}만원</div>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:11.5px;font-weight:700;color:#1a325c;background:#f8fafc;padding:7px 10px;border-radius:6px;border:1px dashed #cbd5e1;">
+              계산식: 월생활비 ${fmt(d.mLiving)}만원 × 노후 ${fmt(d.N)}개월 = ${fmt(d.need)}만원
+            </div>
+          </div>
+
+          <div class="a4-box white" style="border-top:4px solid #1d4ed8;">
+            <div class="a4-box-title"><span>② 총 준비자금</span><span style="color:#1d4ed8;">준비율(보완율) ${d.coverageRate.toFixed(1)}%</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div style="background:#f8f5ef;padding:12px;border-radius:8px;">
+                <div style="font-size:11px;color:#475569;font-weight:700;">오늘 물가 기준</div>
+                <div style="font-size:24px;font-weight:900;color:#1d4ed8;">${fmt(d.prep)}만원</div>
+              </div>
+              <div style="background:#eff6ff;padding:12px;border-radius:8px;">
+                <div style="font-size:11px;color:#475569;font-weight:700;">${d.ret}세 시점 물가 기준</div>
+                <div style="font-size:20px;font-weight:800;color:#1d4ed8;">${fmt(d.prepFV)}만원</div>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:11.5px;font-weight:700;color:#1a325c;background:#f8fafc;padding:7px 10px;border-radius:6px;border:1px dashed #cbd5e1;">
+              계산식: 국민연금 ${fmt(d.npM)}만원 × ${fmt(d.npMonths)}개월 + 퇴직·투자 ${fmt(d.rAsset)}만원 + 개인연금 ${fmt(d.ppTotal)}만원 = ${fmt(d.prep)}만원
+            </div>
+          </div>
+
+          <div class="a4-box white" style="border-top:4px solid #dc2626;">
+            <div class="a4-box-title"><span>③ 부족자금</span><span style="color:#dc2626;">추가 준비 필요</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div style="background:#fef2f2;padding:12px;border-radius:8px;">
+                <div style="font-size:11px;color:#475569;font-weight:700;">오늘 물가 기준</div>
+                <div style="font-size:24px;font-weight:900;color:#dc2626;">${fmt(d.shortfall)}만원</div>
+              </div>
+              <div style="background:#fff5f5;padding:12px;border-radius:8px;">
+                <div style="font-size:11px;color:#475569;font-weight:700;">${d.ret}세 시점 물가 기준</div>
+                <div style="font-size:20px;font-weight:800;color:#b91c1c;">${fmt(d.shortfallFV)}만원</div>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:11.5px;font-weight:700;color:#1a325c;background:#f8fafc;padding:7px 10px;border-radius:6px;border:1px dashed #cbd5e1;">
+              계산식: 총 필요자금 ${fmt(d.need)}만원 − 총 준비자금 ${fmt(d.prep)}만원 = ${fmt(d.shortfall)}만원
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="a4-foot">
+        <span>노후 연금·간병 종합 진단 계산기</span>
+        <span>본 자료는 참고용 시뮬레이션이며 실제 세금·수익률에 따라 달라질 수 있습니다.</span>
+      </div>
+    `;
+
+    // Page 2: ④ 월 수령액 인포그래픽 + ⑤ 월 적립액 + 3층 연금 + 가정 근거
+    document.getElementById('a4-page-2').innerHTML = `
+      <div>
+        <div class="a4-head">
+          <div>
+            <h2>월 수령액 인포그래픽 및 월 적립 전략</h2>
+            <div style="font-size:12px;color:#dbeafe;margin-top:3px;">나이 구간별 현금흐름과 3층 연금 구조 분석</div>
+          </div>
+          <span class="a4-page-no">2 / 3 페이지</span>
+        </div>
+        <div class="a4-body">
+          <div class="a4-box white" style="border-top:4px solid #3b82f6;">
+            <div class="a4-box-title">
+              <span>④ 나이 구간별 월 수령액 인포그래픽 (${state.infoPriceMode === 'age' ? '그 나이 물가 기준' : '오늘 물가 기준'})</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;color:#0e1e3a;margin-bottom:8px;">
+              ${fmtAge(ms.start)}부터 매월 <span style="color:#1d4ed8;">${fmt(mainRecv)}만원</span>, 희망 생활비의 <span style="color:#1d4ed8;">${mainRatio}%</span>
+            </div>
+            <div class="legend-row" style="margin-bottom:10px;">
+              <span class="legend-item"><i class="lg-dot lg-np"></i>국민연금</span>
+              <span class="legend-item"><i class="lg-dot lg-rt"></i>퇴직·투자 월환산</span>
+              <span class="legend-item"><i class="lg-dot lg-pp"></i>개인연금</span>
+              <span class="legend-item"><i class="lg-dot lg-gap"></i>부족액</span>
+              <span class="legend-item"><i class="lg-target"></i>희망 생활비</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${renderBarsHTML(d, state.infoPriceMode)}
+            </div>
+          </div>
+
+          <div class="a4-box white" style="border-top:4px solid #059669;">
+            <div class="a4-box-title">
+              <span>⑤ 부족자금 해결을 위한 월 적립액</span>
+              <span style="color:#059669;">적립 ${d.yearsToRetire}년 (${fmt(d.n)}개월) · 연 3.7%</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div style="background:#0e1e3a;color:#fff;padding:14px;border-radius:8px;">
+                <div style="font-size:12px;color:#bfdbfe;font-weight:700;">100% 전액 준비 시</div>
+                <div style="font-size:24px;font-weight:900;margin:4px 0;">월 ${fmt(d.monthlySaveFull)}만원</div>
+                <div style="font-size:11px;color:#cbd5e1;">${d.ret}세 시점 부족자금 ${fmt(d.shortfallFV)}만원 마련</div>
+              </div>
+              <div style="background:#f8f5ef;border:1.5px solid #1d4ed8;padding:14px;border-radius:8px;">
+                <div style="font-size:12px;color:#475569;font-weight:700;">50% 절반 우선 목표 시</div>
+                <div style="font-size:24px;font-weight:900;color:#1d4ed8;margin:4px 0;">월 ${fmt(d.monthlySaveHalf)}만원</div>
+                <div style="font-size:11px;color:#475569;">은퇴 시기 조정·자산 재배분과 병행 권장</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="a4-box">
+            <div class="a4-box-title"><span>3층 연금 준비 현황 (오늘 물가 기준)</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;">
+              <div style="background:#fff;padding:11px;border-radius:8px;border-top:3px solid #2563eb;">
+                <strong>1층. 국민연금</strong>
+                <div style="font-size:18px;font-weight:900;margin:4px 0;">${fmt(d.npTotal)}만원</div>
+                <span style="color:#475569;">${d.npS}세~ · 월 ${fmt(d.npM)}만원</span>
+              </div>
+              <div style="background:#fff;padding:11px;border-radius:8px;border-top:3px solid #10b981;">
+                <strong>2층. 퇴직·투자</strong>
+                <div style="font-size:18px;font-weight:900;margin:4px 0;">${fmt(d.rAsset)}만원</div>
+                <span style="color:#475569;">월 환산 ${fmt(d.rtMonthly)}만원</span>
+              </div>
+              <div style="background:#fff;padding:11px;border-radius:8px;border-top:3px solid #7c3aed;">
+                <strong>3층. 개인연금</strong>
+                <div style="font-size:18px;font-weight:900;margin:4px 0;">${fmt(d.ppTotal)}만원</div>
+                <span style="color:#475569;">${d.ppS}세~ · 월 ${fmt(d.ppM)}만원</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="a4-box" style="font-size:11.5px;">
+            <strong style="color:#0e1e3a;">적용 가정 고정 근거:</strong>
+            물가상승률 <strong>연 3.2%</strong>(장기 소비자물가 및 은퇴 가구 체감 물가 반영) ·
+            투자수익률 <strong>연 3.7%</strong>(연금저축·IRP 보수적 중위험 분산투자 기대수익률).
+          </div>
+        </div>
+      </div>
+      <div class="a4-foot">
+        <span>노후 연금·간병 종합 진단 계산기</span>
+        <span>2 / 3 페이지</span>
+      </div>
+    `;
+
+    // Page 3: 간병보험 별도 리포트
+    document.getElementById('a4-page-3').innerHTML = `
+      <div>
+        <div class="a4-head" style="background:linear-gradient(120deg,#7f1d1d 0%,#dc2626 100%);">
+          <div>
+            <h2>[별도 카테고리] 간병파산 진단 및 대비 리포트</h2>
+            <div style="font-size:12px;color:#fee2e2;margin-top:3px;">노후 생활비와 별도로 준비해야 하는 장기 간병 리스크</div>
+          </div>
+          <span class="a4-page-no">3 / 3 페이지</span>
+        </div>
+        <div class="a4-body">
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;padding:14px 16px;border-radius:10px;">
+            <strong style="font-size:14px;color:#991b1b;">간병파산 리스크 주의</strong>
+            <p style="font-size:12.5px;color:#7f1d1d;margin-top:4px;">
+              중증 치매·뇌혈관 질환 등으로 장기 간병이 발생하면 사적 간병인 비용 및 비급여 요양비로 월 370만원 이상의 현금이 별도 지출됩니다.
+              노후 생활비 계좌에서 간병비를 충당하면 은퇴 자금이 단기간에 고갈될 수 있습니다.
+            </p>
+          </div>
+
+          <div class="a4-box white" style="border-top:4px solid #dc2626;">
+            <div class="a4-box-title"><span>간병 자금 시뮬레이션 결과</span><span style="color:#dc2626;">간병 기간 ${d.careMo}개월 기준</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px;">
+              <div style="background:#f8f5ef;padding:14px;border-radius:8px;">
+                <div style="font-size:11.5px;color:#475569;font-weight:700;">총 예상 간병비</div>
+                <div style="font-size:22px;font-weight:900;color:#0e1e3a;margin-top:4px;">${fmt(d.careTotal)}만원</div>
+                <div style="font-size:11px;color:#64748b;">월 ${fmt(d.careM)}만원 × ${d.careMo}개월</div>
+              </div>
+              <div style="background:#f8f5ef;padding:14px;border-radius:8px;">
+                <div style="font-size:11.5px;color:#475569;font-weight:700;">기존 간병 보장액</div>
+                <div style="font-size:22px;font-weight:900;color:#1d4ed8;margin-top:4px;">${fmt(d.careCov)}만원</div>
+                <div style="font-size:11px;color:#64748b;">현재 가입 보장 총액</div>
+              </div>
+              <div style="background:#fef2f2;border:1px solid #fca5a5;padding:14px;border-radius:8px;">
+                <div style="font-size:11.5px;color:#991b1b;font-weight:700;">간병 부족자금</div>
+                <div style="font-size:22px;font-weight:900;color:#dc2626;margin-top:4px;">${fmt(d.careShort)}만원</div>
+                <div style="font-size:11px;color:#991b1b;">별도 보장 준비 필요</div>
+              </div>
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:#1a325c;background:#f8fafc;padding:8px 10px;border-radius:6px;border:1px dashed #cbd5e1;">
+              계산식: 월 간병비 ${fmt(d.careM)}만원 × ${d.careMo}개월 − 기존 보장액 ${fmt(d.careCov)}만원 = 부족 ${fmt(d.careShort)}만원
+            </div>
+          </div>
+
+          <div class="a4-box">
+            <div class="a4-box-title"><span>간병파산 예방을 위한 대비법 4단계</span></div>
+            <ol style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:12.5px;">
+              <li style="background:#fff;padding:11px 14px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#0e1e3a;">1단계. 국민건강보험·노인장기요양보험 한계 파악</strong><br>
+                <span style="color:#475569;">공적 제도는 본인부담금과 사적 간병인 고용비(일 12~15만원 수준)를 전액 보장하지 못합니다.</span>
+              </li>
+              <li style="background:#fff;padding:11px 14px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#0e1e3a;">2단계. 기존 보험의 간병·치매·장기요양 특약 점검</strong><br>
+                <span style="color:#475569;">현재 보유한 보험의 간병인 사용일당, 장기요양등급(1~5등급·인지지원등급) 진단비를 확인합니다.</span>
+              </li>
+              <li style="background:#fff;padding:11px 14px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#0e1e3a;">3단계. 간병 전용 보장(일당형 + 진단비형) 조합 설계</strong><br>
+                <span style="color:#475569;">현금 유출을 방어하는 간병인 지원·사용일당과 초기 목돈을 지원하는 장기요양·치매 진단비를 병행합니다.</span>
+              </li>
+              <li style="background:#fff;padding:11px 14px;border-radius:8px;border:1px solid #e2dfd7;">
+                <strong style="color:#0e1e3a;">4단계. 노후 생활비 계좌와 간병 비상자금 분리 관리</strong><br>
+                <span style="color:#475569;">연금 계좌가 간병비로 잠식되지 않도록 건강할 때 미리 보장성 보험으로 위험을 이전합니다.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div style="background:#0e1e3a;color:#e2e8f0;padding:12px 15px;border-radius:8px;font-size:11px;line-height:1.5;">
+            <strong style="color:#93c5fd;">[유의사항]</strong> 본 리포트는 물가상승률 연 3.2%, 투자수익률 연 3.7% 고정 가정 기반의 참고용 시뮬레이션입니다.
+            실제 연금 수령액, 세금, 건강보험료, 간병 비용은 개인의 상황과 제도 변경에 따라 달라질 수 있으므로 국민연금공단 예상연금 조회 및 전문가 상담을 권장합니다.
+          </div>
+        </div>
+      </div>
+      <div class="a4-foot">
+        <span>노후 연금·간병 종합 진단 계산기</span>
+        <span>3 / 3 페이지</span>
+      </div>
+    `;
+  }
+
+  async function captureA4Canvases() {
+    buildA4Pages();
+    await new Promise(r => setTimeout(r, 80));
+    const pageIds = ['a4-page-1', 'a4-page-2', 'a4-page-3'];
+    const canvases = [];
+    for (const id of pageIds) {
+      const node = document.getElementById(id);
+      const canvas = await html2canvas(node, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        width: 794,
+        height: 1123
+      });
+      canvases.push(canvas);
+    }
+    return canvases;
+  }
+
+  async function exportPngs() {
+    if (typeof html2canvas === 'undefined') {
+      alert('이미지 저장 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해주세요.');
+      return;
+    }
+    els.btnSavePng.disabled = true;
+    const origText = els.btnSavePng.textContent;
+    els.btnSavePng.textContent = 'PNG 3장 생성 중...';
+    try {
+      const canvases = await captureA4Canvases();
+      for (let idx = 0; idx < canvases.length; idx++) {
         const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = pages[idx].name;
+        link.download = `연금진단리포트_${idx + 1}페이지.png`;
+        link.href = canvases[idx].toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        await sleep(280);
+        await new Promise(r => setTimeout(r, 260));
       }
-      el.exportStatus.textContent = '장별 PNG 3장 저장이 완료되었습니다.';
     } catch (err) {
-      el.exportStatus.textContent = '';
-      showExportError(err && err.message ? err.message : 'PNG 저장 중 알 수 없는 오류가 발생했습니다.');
+      alert('PNG 저장 중 오류가 발생했습니다: ' + err.message);
     } finally {
-      state.isExporting = false;
-      el.btnSavePdf.disabled = false;
-      el.btnSavePng.disabled = false;
+      els.btnSavePng.disabled = false;
+      els.btnSavePng.textContent = origText;
     }
   }
 
-  async function handleSavePdf() {
-    if (state.isExporting) return;
-    setExportBusy(true, 'A4 3페이지 PDF 리포트를 생성하고 있습니다...');
+  async function exportPdf() {
+    if (typeof html2canvas === 'undefined' || !window.jspdf) {
+      alert('PDF 저장 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해주세요.');
+      return;
+    }
+    els.btnSavePdf.disabled = true;
+    const origText = els.btnSavePdf.textContent;
+    els.btnSavePdf.textContent = 'A4 PDF 생성 중...';
     try {
-      if (typeof window.html2canvas !== 'function') {
-        throw new Error('html2canvas 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.');
-      }
-      if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
-        throw new Error('jsPDF 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.');
-      }
-      syncExportPages();
-      const doc = new window.jspdf.jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4'
+      const canvases = await captureA4Canvases();
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      canvases.forEach((canvas, idx) => {
+        if (idx > 0) pdf.addPage('a4', 'p');
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
       });
-      const pageIds = ['a4Page1', 'a4Page2', 'a4Page3'];
-      for (let idx = 0; idx < pageIds.length; idx++) {
-        el.exportStatus.textContent = 'PDF 페이지 렌더링 중 (' + (idx + 1) + ' / 3)...';
-        const canvas = await renderA4Canvas(pageIds[idx]);
-        const imgData = canvas.toDataURL('image/png');
-        if (idx > 0) doc.addPage();
-        doc.addImage(imgData, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
-      }
-      doc.save('노후연금_간병진단_A4리포트.pdf');
-      el.exportStatus.textContent = 'A4 3페이지 PDF 저장이 완료되었습니다.';
+      pdf.save('연금진단리포트_A4.pdf');
     } catch (err) {
-      el.exportStatus.textContent = '';
-      showExportError(err && err.message ? err.message : 'PDF 저장 중 알 수 없는 오류가 발생했습니다.');
+      alert('PDF 저장 중 오류가 발생했습니다: ' + err.message);
     } finally {
-      state.isExporting = false;
-      el.btnSavePdf.disabled = false;
-      el.btnSavePng.disabled = false;
+      els.btnSavePdf.disabled = false;
+      els.btnSavePdf.textContent = origText;
     }
   }
 
   // Event Bindings
-  [
-    el.currentAge, el.retireAge, el.retireYears, el.monthlyCost,
-    el.npMonthly, el.npStartAge, el.retireInvest,
-    el.ppMonthly, el.ppStartAge, el.ppTermYears,
-    el.careMonthly, el.careCoverage
-  ].forEach(function (input) {
-    input.addEventListener('input', calculateAll);
-  });
+  const numericInputs = [
+    ['currentAge', 'currentAge'],
+    ['retireAge', 'retireAge'],
+    ['retireYears', 'retireYears'],
+    ['monthlyLiving', 'monthlyLiving'],
+    ['npMonthly', 'npMonthly'],
+    ['npStart', 'npStart'],
+    ['retireAsset', 'retireAsset'],
+    ['ppMonthly', 'ppMonthly'],
+    ['ppStart', 'ppStart'],
+    ['ppDuration', 'ppDuration'],
+    ['careMonthly', 'careMonthly'],
+    ['careCoverage', 'careCoverage']
+  ];
 
-  function setPpMode(mode) {
-    state.ppMode = mode;
-    el.ppModeLife.classList.toggle('active', mode === 'lifetime');
-    el.ppModeTerm.classList.toggle('active', mode === 'term');
-    el.ppTermYears.disabled = (mode === 'lifetime');
-    calculateAll();
-  }
-
-  el.ppModeLife.addEventListener('click', function () { setPpMode('lifetime'); });
-  el.ppModeTerm.addEventListener('click', function () { setPpMode('term'); });
-
-  document.querySelectorAll('.preset-row').forEach(function (row) {
-    row.addEventListener('click', function () {
-      const cost = row.getAttribute('data-cost');
-      el.monthlyCost.value = cost;
-      calculateAll();
+  numericInputs.forEach(([elKey, stateKey]) => {
+    els[elKey].addEventListener('input', e => {
+      state[stateKey] = parseFloat(e.target.value) || 0;
+      render();
     });
   });
 
-  document.querySelectorAll('.period-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      state.careMonths = parseInt(btn.getAttribute('data-months'), 10) || 24;
-      document.querySelectorAll('.period-btn').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
-      calculateAll();
+  // 생활비 예시표 클릭 입력
+  document.querySelectorAll('.preset-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const val = Number(row.dataset.val);
+      state.monthlyLiving = val;
+      els.monthlyLiving.value = val;
+      render();
     });
   });
 
-  el.btnSavePng.addEventListener('click', handleSavePng);
-  el.btnSavePdf.addEventListener('click', handleSavePdf);
+  // 개인연금 수령 방식 토글
+  els.ppModeToggle.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ppMode = btn.dataset.mode;
+      els.ppModeToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      const isFixed = state.ppMode === 'fixed';
+      els.ppDuration.disabled = !isFixed;
+      els.ppDurationWrap.style.opacity = isFixed ? '1' : '0.45';
+      render();
+    });
+  });
 
-  // Initial Calculation
-  setPpMode('term');
+  // 인포그래픽 물가 기준 토글
+  els.infoPriceToggle.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.infoPriceMode = btn.dataset.price;
+      els.infoPriceToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  // 간병 기간 선택 버튼
+  els.carePeriodBtns.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.careMonths = Number(btn.dataset.months);
+      els.carePeriodBtns.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  // 기본값 복원
+  els.btnReset.addEventListener('click', () => {
+    Object.assign(state, {
+      currentAge: 45,
+      retireAge: 63,
+      retireYears: 21.5,
+      monthlyLiving: 354,
+      npMonthly: 120,
+      npStart: 65,
+      retireAsset: 4750,
+      ppMonthly: 0,
+      ppStart: 65,
+      ppMode: 'life',
+      ppDuration: 20,
+      infoPriceMode: 'today',
+      careMonthly: 370,
+      careMonths: 24,
+      careCoverage: 0
+    });
+    numericInputs.forEach(([elKey, stateKey]) => {
+      els[elKey].value = state[stateKey];
+    });
+    els.ppModeToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'life'));
+    els.ppDuration.disabled = true;
+    els.ppDurationWrap.style.opacity = '0.45';
+    els.infoPriceToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.price === 'today'));
+    els.carePeriodBtns.querySelectorAll('button').forEach(b => b.classList.toggle('active', Number(b.dataset.months) === 24));
+    render();
+  });
+
+  els.btnSavePng.addEventListener('click', exportPngs);
+  els.btnSavePdf.addEventListener('click', exportPdf);
+
+  // 초기 렌더링
+  render();
 })();
 </script>
 </body>
