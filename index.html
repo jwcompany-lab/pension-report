@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>은퇴·연금 진단 계산기</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <style>
+    :root {
+      --white: #ffffff;
+      --cream: #f8f6f1;
+      --cream-deep: #efeae0;
+      --navy: #0f1d3a;
+      --navy-soft: #1b2e56;
+      --royal: #1e4fd8;
+      --royal-light: #e9effd;
+      --text: #1a2233;
+      --muted: #5a657a;
+      --border: #dfe4ee;
+      --danger: #c93434;
+      --danger-bg: #fdecec;
+      --warn: #b86e00;
+      --warn-bg: #fff4e2;
+      --good: #1e4fd8;
+      --good-bg: #e9effd;
+      --safe: #157a55;
+      --safe-bg: #e6f6ef;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(15, 29, 58, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      background-color: var(--cream);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: var(--white);
+      padding: 20px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(15, 29, 58, 0.16);
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.14);
+      color: #dbe6ff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .nav-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pills a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #dbe6ff;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-pills a:hover,
+    .nav-pills a:focus {
+      background: var(--royal);
+      color: var(--white);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cards & Sections */
+    .section-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 118px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--cream-deep);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Section 1: Needs Arousal */
+    .risk-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .risk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--cream);
+      border-left: 4px solid var(--royal);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .risk-item.alert {
+      border-left-color: var(--danger);
+      background: #fdf6f6;
+    }
+
+    .risk-idx {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--royal);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .risk-item.alert .risk-idx {
+      color: var(--danger);
+      border-color: #f1c7c7;
+    }
+
+    .risk-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.45;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #c5d4f5;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .stat-note {
+      font-size: 11.5px;
+      color: #9cb3e2;
+    }
+
+    /* Section 2: Inputs */
+    .input-actions-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unit-hint {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--cream);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--cream);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .field-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--royal);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 10px 44px 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--royal);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .btn-primary-full {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 11px;
+      background: var(--royal);
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary-full:hover {
+      background: #173fb3;
+    }
+
+    /* Report Wrapper (PNG & PDF target) */
+    #report-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--cream);
+      border-radius: var(--radius);
+    }
+
+    .report-banner {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .report-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .report-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #a9c3ff;
+      letter-spacing: 0.03em;
+    }
+
+    .report-date {
+      font-size: 12px;
+      color: #c5d4f5;
+    }
+
+    .report-summary-line {
+      font-size: 13px;
+      color: #e8effd;
+      line-height: 1.5;
+    }
+
+    /* Section 3: Results */
+    .shortfall-hero {
+      background: linear-gradient(180deg, #f5f8ff 0%, var(--white) 100%);
+      border: 1.5px solid #d4e0fb;
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-amount {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero-amount.is-short {
+      color: var(--danger);
+    }
+
+    .hero-amount.is-safe {
+      color: var(--safe);
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .coverage-row {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .cov-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .cov-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .cov-good {
+      background: var(--good-bg);
+      color: var(--good);
+    }
+
+    .cov-safe {
+      background: var(--safe-bg);
+      color: var(--safe);
+    }
+
+    /* Bar Comparison */
+    .compare-box {
+      background: var(--cream);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .compare-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .bar-name {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .bar-val {
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      background: #e4e9f2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-need {
+      background: var(--navy);
+    }
+
+    .bar-prep {
+      background: var(--royal);
+    }
+
+    .bar-prep.stage-danger {
+      background: var(--danger);
+    }
+
+    .bar-prep.stage-warn {
+      background: #d98200;
+    }
+
+    .bar-prep.stage-good {
+      background: var(--royal);
+    }
+
+    .bar-prep.stage-safe {
+      background: var(--safe);
+    }
+
+    /* Breakdown List */
+    .detail-list {
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .detail-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      gap: 10px;
+    }
+
+    .detail-list li:last-child {
+      border-bottom: none;
+    }
+
+    .detail-list li.highlight {
+      background: var(--cream);
+      font-weight: 700;
+    }
+
+    .detail-k {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .detail-v {
+      color: var(--navy);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    /* Monthly Saving Cards */
+    .monthly-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .monthly-card {
+      border-radius: 12px;
+      padding: 14px 15px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+    }
+
+    .monthly-card.primary {
+      background: var(--royal-light);
+      border-color: #bfd1fb;
+    }
+
+    .monthly-card.secondary {
+      background: var(--cream);
+      border-color: var(--cream-deep);
+    }
+
+    .monthly-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-soft);
+      margin-bottom: 4px;
+    }
+
+    .monthly-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--royal);
+      letter-spacing: -0.02em;
+    }
+
+    .monthly-card.secondary .monthly-val {
+      color: var(--navy);
+    }
+
+    .monthly-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Section 4: 3-Tier Pension & Care Fence */
+    .tier-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tier-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .tier-badge {
+      min-width: 48px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .tier-item.tier-2 .tier-badge {
+      background: var(--navy-soft);
+    }
+
+    .tier-item.tier-3 .tier-badge {
+      background: var(--royal);
+    }
+
+    .tier-body {
+      flex: 1;
+    }
+
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .tier-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .tier-amt {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--royal);
+    }
+
+    .tier-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .fence-box {
+      border: 2px solid var(--royal);
+      background: linear-gradient(135deg, #f3f7ff 0%, #ffffff 100%);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .fence-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fence-pill {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--danger);
+      color: var(--white);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .fence-quote {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--royal);
+      margin-bottom: 6px;
+    }
+
+    .fence-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Report inline disclaimer (visible in PNG/PDF) */
+    .report-disclaimer {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      line-height: 1.5;
+    }
+
+    /* Section 5: Export */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-export {
+      padding: 13px 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-export:active {
+      transform: scale(0.98);
+    }
+
+    .btn-png {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-pdf {
+      background: var(--royal);
+      color: var(--white);
+    }
+
+    .export-status {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    /* Fixed Bottom Disclaimer */
+    .fixed-disclaimer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(15, 29, 58, 0.96);
+      color: #dbe4f7;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 9px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .fixed-disclaimer-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Tablet & Desktop Enhancements */
+    @media (min-width: 640px) {
+      .container {
+        padding: 22px 20px 28px;
+      }
+
+      .section-card {
+        padding: 24px 24px;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .monthly-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-amount {
+        font-size: 40px;
+      }
+    }
+
+    /* Print CSS: Only Report Area */
+    @media print {
+      body {
+        background: var(--white) !important;
+        padding: 0 !important;
+      }
+
+      .no-print,
+      .app-header,
+      #sec-needs,
+      #sec-input,
+      #sec-export,
+      .fixed-disclaimer {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #report-area {
+        background: var(--white) !important;
+        gap: 12px !important;
+      }
+
+      .section-card {
+        box-shadow: none !important;
+        border: 1px solid #cfd6e3 !important;
+        break-inside: avoid;
+        padding: 16px !important;
+      }
+
+      .report-banner {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .bar-fill,
+      .coverage-row,
+      .tier-badge,
+      .fence-pill,
+      .monthly-card.primary {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <span class="brand-badge">고객 면담용 은퇴 진단</span>
+          <h1 class="app-title">은퇴·연금 자가진단 계산기</h1>
+        </div>
+      </div>
+      <nav class="nav-pills" aria-label="화면 이동">
+        <a href="#sec-needs">① 니즈환기</a>
+        <a href="#sec-input">② 조건입력</a>
+        <a href="#sec-result">③ 진단결과</a>
+        <a href="#sec-tiers">④ 3층·간병</a>
+        <a href="#sec-export">⑤ 리포트 저장</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ① 니즈환기 화면 -->
+    <section id="sec-needs" class="section-card no-print">
+      <div class="section-head">
+        <span class="step-num">①</span>
+        <div>
+          <h2 class="section-title">은퇴 전 반드시 확인해야 할 3가지 위험</h2>
+          <p class="section-sub">숫자로 먼저 보는 노후 생활비와 소득 공백 리스크</p>
+        </div>
+      </div>
+
+      <ol class="risk-list">
+        <li class="risk-item">
+          <span class="risk-idx">위험 1</span>
+          <p class="risk-text">은퇴 후 21.5년, 월급 없이 258번의 생활비</p>
+        </li>
+        <li class="risk-item">
+          <span class="risk-idx">위험 2</span>
+          <p class="risk-text">63세 은퇴, 국민연금은 65세. 2년의 공백</p>
+        </li>
+        <li class="risk-item alert">
+          <span class="risk-idx">위험 3</span>
+          <p class="risk-text">간병비는 연금부터 무너뜨립니다. 간병보험은 연금을 지키는 울타리입니다.</p>
+        </li>
+      </ol>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <span class="stat-label">노인 빈곤율 (66세 이상)</span>
+          <strong class="stat-value">38.6%</strong>
+          <span class="stat-note">은퇴 후 소득 절벽 현실</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">연금 수급 노인 절반</span>
+          <strong class="stat-value">월 50만원 이하</strong>
+          <span class="stat-note">공적연금만으로 생활비 부족</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">월 간병비 vs 부부 생활비</span>
+          <strong class="stat-value">360만~450만원</strong>
+          <span class="stat-note">부부 생활비 354만원 초과</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 입력 한 화면 -->
+    <section id="sec-input" class="section-card no-print">
+      <div class="section-head">
+        <span class="step-num">②</span>
+        <div>
+          <h2 class="section-title">고객 조건 입력</h2>
+          <p class="section-sub">값을 바꾸면 아래 진단 리포트가 즉시 계산됩니다 (서버 저장 없음)</p>
+        </div>
+      </div>
+
+      <div class="input-actions-top">
+        <span class="unit-hint">금액 단위: 만원 · 오늘 화폐가치 기준</span>
+        <button type="button" class="btn-reset" id="btnReset">기본값 복원</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="currentAge"><span class="field-num">01</span> 현재 나이</label>
+          <div class="input-wrap">
+            <input type="number" id="currentAge" value="45" min="15" max="90" step="1" inputmode="numeric" />
+            <span class="input-unit">세</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="retireAge"><span class="field-num">02</span> 은퇴 나이</label>
+          <div class="input-wrap">
+            <input type="number" id="retireAge" value="63" min="20" max="95" step="1" inputmode="numeric" />
+            <span class="input-unit">세</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="retireYears"><span class="field-num">03</span> 노후 기간</label>
+          <div class="input-wrap">
+            <input type="number" id="retireYears" value="21.5" min="1" max="50" step="0.5" inputmode="decimal" />
+            <span class="input-unit">년</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="monthlyExpense"><span class="field-num">04</span> 월 생활비</label>
+          <div class="input-wrap">
+            <input type="number" id="monthlyExpense" value="354" min="0" step="1" inputmode="numeric" />
+            <span class="input-unit">만원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="npsMonthly"><span class="field-num">05</span> 국민연금 월액</label>
+          <div class="input-wrap">
+            <input type="number" id="npsMonthly" value="120" min="0" step="5" inputmode="numeric" />
+            <span class="input-unit">만원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="npsStartAge"><span class="field-num">06</span> 국민연금 개시</label>
+          <div class="input-wrap">
+            <input type="number" id="npsStartAge" value="65" min="55" max="75" step="1" inputmode="numeric" />
+            <span class="input-unit">세</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="retireInvest"><span class="field-num">07</span> 퇴직연금·개별투자</label>
+          <div class="input-wrap">
+            <input type="number" id="retireInvest" value="4750" min="0" step="50" inputmode="numeric" />
+            <span class="input-unit">만원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="personalPension"><span class="field-num">08</span> 기존 개인연금</label>
+          <div class="input-wrap">
+            <input type="number" id="personalPension" value="0" min="0" step="50" inputmode="numeric" />
+            <span class="input-unit">만원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inflationRate"><span class="field-num">09</span> 예상 물가상승률</label>
+          <div class="input-wrap">
+            <input type="number" id="inflationRate" value="2" min="0" max="15" step="0.1" inputmode="decimal" />
+            <span class="input-unit">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="returnRate"><span class="field-num">10</span> 예상 연 수익률</label>
+          <div class="input-wrap">
+            <input type="number" id="returnRate" value="4" min="0" max="20" step="0.1" inputmode="decimal" />
+            <span class="input-unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary-full" id="btnGoResult">진단 결과 보기 ↓</button>
+    </section>
+
+    <!-- 리포트 출력 영역 (PNG / PDF 대상) -->
+    <div id="report-area">
+      <div class="report-banner">
+        <div class="report-banner-top">
+          <span class="report-tag">RETIREMENT PENSION REPORT</span>
+          <span class="report-date" id="reportDate"></span>
+        </div>
+        <div class="report-summary-line" id="reportAssumptions"></div>
+      </div>
+
+      <!-- ③ 결과 화면 -->
+      <section id="sec-result" class="section-card">
+        <div class="section-head">
+          <span class="step-num">③</span>
+          <div>
+            <h2 class="section-title">은퇴자금 진단 결과</h2>
+            <p class="section-sub">오늘 화폐가치 기준 필요자금·준비자금·부족액 비교</p>
+          </div>
+        </div>
+
+        <div class="shortfall-hero">
+          <div class="hero-label">예상 은퇴 부족자금 (오늘 화폐가치 기준)</div>
+          <div class="hero-amount is-short" id="resShortfall">58,502만원</div>
+          <div class="hero-sub" id="resShortfallEok">약 5억 8,502만원 부족</div>
+          <div class="coverage-row cov-danger" id="resCoverageBadge">
+            <span>보완율 35.9%</span>
+            <span>·</span>
+            <span id="resCoverageStage">위험 단계</span>
+          </div>
+        </div>
+
+        <div class="compare-box">
+          <div class="compare-title">필요자금 vs 준비자금 비교</div>
+          <div class="bar-group">
+            <div>
+              <div class="bar-item-head">
+                <span class="bar-name">1. 노후 필요자금</span>
+                <span class="bar-val" id="barNeedText">91,332만원</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-need" id="barNeedFill" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="bar-item-head">
+                <span class="bar-name">2. 예상 연금 포함 준비자금</span>
+                <span class="bar-val" id="barPrepText">32,830만원</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-prep stage-danger" id="barPrepFill" style="width: 35.9%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="detail-list">
+          <li>
+            <span class="detail-k">1. 노후 필요자금 (월 생활비 × 12 × 노후기간)</span>
+            <span class="detail-v" id="detNeed">91,332만원</span>
+          </li>
+          <li>
+            <span class="detail-k">2. 국민연금 예상 총액 (<span id="detNpsYears">19.5</span>년 수령 / 공백 <span id="detGapYears">2</span>년)</span>
+            <span class="detail-v" id="detNpsTotal">28,080만원</span>
+          </li>
+          <li>
+            <span class="detail-k">3. 퇴직연금·개별투자 + 기존 개인연금</span>
+            <span class="detail-v" id="detOtherPrep">4,750만원</span>
+          </li>
+          <li class="highlight">
+            <span class="detail-k">4. 총 준비자금 합계 (보완율 <span id="detCovRate">35.9%</span>)</span>
+            <span class="detail-v" id="detPrepTotal">32,830만원</span>
+          </li>
+          <li>
+            <span class="detail-k">5. 은퇴 시점 부족액 (물가 <span id="detInfl">2%</span> · <span id="detYearsToRetire">18</span>년 반영)</span>
+            <span class="detail-v" id="detFutureShortfall">83,555만원</span>
+          </li>
+        </ul>
+
+        <div class="monthly-grid">
+          <div class="monthly-card primary">
+            <div class="monthly-label">부족액 100% 보완 시 월 준비금</div>
+            <div class="monthly-val" id="resMonthlyFull">월 267만원</div>
+            <div class="monthly-desc" id="resMonthlyMeta">은퇴까지 18년(216개월), 연 4% 복리 가정</div>
+          </div>
+          <div class="monthly-card secondary">
+            <div class="monthly-label">부족액 절반(50%) 보완 시 월 준비금</div>
+            <div class="monthly-val" id="resMonthlyHalf">월 133만원</div>
+            <div class="monthly-desc">부담을 낮춰 단계적으로 시작하는 현실 보완안</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ④ 3층 연금·간병 울타리 -->
+      <section id="sec-tiers" class="section-card">
+        <div class="section-head">
+          <span class="step-num">④</span>
+          <div>
+            <h2 class="section-title">3층 연금 구조와 간병 울타리</h2>
+            <p class="section-sub">부족자금 보완과 연금 자산을 지키는 4단계 방어 전략</p>
+          </div>
+        </div>
+
+        <ol class="tier-list">
+          <li class="tier-item tier-1">
+            <span class="tier-badge">1층</span>
+            <div class="tier-body">
+              <div class="tier-head">
+                <span class="tier-name">국민연금 (기초 생활보장)</span>
+                <span class="tier-amt" id="tier1Amt">28,080만원</span>
+              </div>
+              <p class="tier-desc" id="tier1Desc">개시 전 2년 소득 공백기를 대비한 가교 자금이 필요합니다.</p>
+            </div>
+          </li>
+          <li class="tier-item tier-2">
+            <span class="tier-badge">2층</span>
+            <div class="tier-body">
+              <div class="tier-head">
+                <span class="tier-name">퇴직연금·개별투자 (근로 기반 보완)</span>
+                <span class="tier-amt" id="tier2Amt">4,750만원</span>
+              </div>
+              <p class="tier-desc">은퇴 시점까지 중도 인출을 막고 장기 복리 운용으로 유지합니다.</p>
+            </div>
+          </li>
+          <li class="tier-item tier-3">
+            <span class="tier-badge">3층</span>
+            <div class="tier-body">
+              <div class="tier-head">
+                <span class="tier-name">개인연금 (부족자금·공백기 집중 보완)</span>
+                <span class="tier-amt" id="tier3Amt">기존 0만원 + 추가 필요</span>
+              </div>
+              <p class="tier-desc" id="tier3Desc">부족액 58,502만원(절반 보완 시 월 133만원)을 채우는 핵심 축입니다.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="fence-box">
+          <div class="fence-title">
+            <span class="fence-pill">울타리</span>
+            <span>간병보험 · 연금 자산 방어막</span>
+          </div>
+          <p class="fence-quote">“간병비는 연금부터 무너뜨립니다. 간병보험은 연금을 지키는 울타리입니다.”</p>
+          <p class="fence-desc">
+            월 360만~450만원의 간병비는 부부 월 생활비(354만원)를 초과합니다. 별도의 간병 울타리가 없으면 어렵게 모은 3층 연금이 간병비로 먼저 소진됩니다.
+          </p>
+        </div>
+      </section>
+
+      <div class="report-disclaimer">
+        본 자료는 가정에 따른 참고용 추정치이며 실제 연금액·수익을 보장하지 않습니다. 세금·수수료는 반영하지 않았습니다. 국민연금은 국민연금공단에서 확인하시고, 가입 전 상품설명서와 약관을 확인하세요.
+      </div>
+    </div>
+
+    <!-- ⑤ 리포트 저장 -->
+    <section id="sec-export" class="section-card no-print">
+      <div class="section-head">
+        <span class="step-num">⑤</span>
+        <div>
+          <h2 class="section-title">리포트 저장 및 공유</h2>
+          <p class="section-sub">진단 결과와 3층·간병 리포트 영역만 깔끔하게 저장합니다</p>
+        </div>
+      </div>
+
+      <div class="export-grid">
+        <button type="button" class="btn-export btn-png" id="btnSavePng">PNG 이미지 저장</button>
+        <button type="button" class="btn-export btn-pdf" id="btnSavePdf">PDF 인쇄 / 저장</button>
+      </div>
+      <div class="export-status" id="exportStatus" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="fixed-disclaimer no-print">
+    <div class="fixed-disclaimer-inner">
+      본 자료는 가정에 따른 참고용 추정치이며 실제 연금액·수익을 보장하지 않습니다. 세금·수수료는 반영하지 않았습니다. 국민연금은 국민연금공단에서 확인하시고, 가입 전 상품설명서와 약관을 확인하세요.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const DEFAULTS = {
+        currentAge: 45,
+        retireAge: 63,
+        retireYears: 21.5,
+        monthlyExpense: 354,
+        npsMonthly: 120,
+        npsStartAge: 65,
+        retireInvest: 4750,
+        personalPension: 0,
+        inflationRate: 2,
+        returnRate: 4
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const fields = Object.keys(DEFAULTS);
+
+      function numVal(id) {
+        const raw = parseFloat($(id).value);
+        if (Number.isNaN(raw) || raw < 0) return 0;
+        return raw;
+      }
+
+      function fmtMan(n) {
+        return Math.round(n).toLocaleString("ko-KR") + "만원";
+      }
+
+      function fmtEok(n) {
+        const rounded = Math.round(n);
+        if (rounded <= 0) return "부족액 없음 (목표 달성)";
+        const eok = Math.floor(rounded / 10000);
+        const rem = rounded % 10000;
+        if (eok > 0 && rem > 0) {
+          return "약 " + eok.toLocaleString("ko-KR") + "억 " + rem.toLocaleString("ko-KR") + "만원 부족";
+        }
+        if (eok > 0) {
+          return "약 " + eok.toLocaleString("ko-KR") + "억원 부족";
+        }
+        return "약 " + rem.toLocaleString("ko-KR") + "만원 부족";
+      }
+
+      function getCoverageStage(rate) {
+        if (rate >= 100) {
+          return { label: "충분 단계", badgeClass: "cov-safe", barClass: "stage-safe" };
+        }
+        if (rate >= 70) {
+          return { label: "양호 단계", badgeClass: "cov-good", barClass: "stage-good" };
+        }
+        if (rate >= 40) {
+          return { label: "주의 단계", badgeClass: "cov-warn", barClass: "stage-warn" };
+        }
+        return { label: "위험 단계", badgeClass: "cov-danger", barClass: "stage-danger" };
+      }
+
+      function updateDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        $("reportDate").textContent = "진단일 " + y + "." + m + "." + d;
+      }
+
+      function calculate() {
+        const currentAge = numVal("currentAge");
+        const retireAge = numVal("retireAge");
+        const retireYears = numVal("retireYears");
+        const monthlyExpense = numVal("monthlyExpense");
+        const npsMonthly = numVal("npsMonthly");
+        const npsStartAge = numVal("npsStartAge");
+        const retireInvest = numVal("retireInvest");
+        const personalPension = numVal("personalPension");
+        const inflationPct = numVal("inflationRate");
+        const returnPct = numVal("returnRate");
+
+        const inflation = inflationPct / 100;
+        const returnRate = returnPct / 100;
+
+        // 오늘 화폐가치 기준 계산
+        const need = monthlyExpense * 12 * retireYears;
+        const gapYears = Math.max(0, npsStartAge - retireAge);
+        const npsReceiveYears = Math.max(0, retireYears - gapYears);
+        const npsTotal = npsMonthly * 12 * npsReceiveYears;
+        const otherPrep = retireInvest + personalPension;
+        const prep = npsTotal + otherPrep;
+        const shortfall = Math.max(0, need - prep);
+        const coverage = need > 0 ? (prep / need) * 100 : (prep > 0 ? 100 : 0);
+
+        const yearsToRetire = Math.max(0, retireAge - currentAge);
+        const monthsToRetire = Math.round(yearsToRetire * 12);
+        const futureShortfall = shortfall * Math.pow(1 + inflation, yearsToRetire);
+
+        const monthlyRate = Math.pow(1 + returnRate, 1 / 12) - 1;
+        let monthlyFull = 0;
+        let monthlyNote = "";
+
+        if (shortfall <= 0) {
+          monthlyFull = 0;
+          monthlyNote = "예상 연금 포함 준비자금으로 목표 노후자금을 충족합니다.";
+        } else if (monthsToRetire <= 0) {
+          monthlyFull = futureShortfall;
+          monthlyNote = "은퇴 시점에 도달하여 일시 자금 보완이 필요합니다.";
+        } else if (monthlyRate === 0) {
+          monthlyFull = futureShortfall / monthsToRetire;
+          monthlyNote = "은퇴까지 " + yearsToRetire + "년(" + monthsToRetire + "개월), 연 " + returnPct + "% 가정";
+        } else {
+          monthlyFull = futureShortfall * monthlyRate / (Math.pow(1 + monthlyRate, monthsToRetire) - 1);
+          monthlyNote = "은퇴까지 " + yearsToRetire + "년(" + monthsToRetire + "개월), 연 " + returnPct + "% 복리 가정";
+        }
+
+        const monthlyHalf = monthlyFull / 2;
+        const stage = getCoverageStage(coverage);
+
+        // 리포트 상단 요약
+        $("reportAssumptions").textContent =
+          "현재 " + currentAge + "세 → 은퇴 " + retireAge + "세 · 노후 " + retireYears + "년 · 월 생활비 " +
+          Math.round(monthlyExpense).toLocaleString("ko-KR") + "만원 · 국민연금 월 " +
+          Math.round(npsMonthly).toLocaleString("ko-KR") + "만원(" + npsStartAge + "세 개시) · 물가 " +
+          inflationPct + "% · 수익률 " + returnPct + "%";
+
+        // 부족액 Hero
+        const shortfallEl = $("resShortfall");
+        shortfallEl.textContent = fmtMan(shortfall);
+        shortfallEl.classList.toggle("is-short", shortfall > 0);
+        shortfallEl.classList.toggle("is-safe", shortfall <= 0);
+        $("resShortfallEok").textContent = fmtEok(shortfall);
+
+        // 보완율 배지
+        const badgeEl = $("resCoverageBadge");
+        badgeEl.className = "coverage-row " + stage.badgeClass;
+        badgeEl.innerHTML = "<span>보완율 " + coverage.toFixed(1) + "%</span><span>·</span><span>" + stage.label + "</span>";
+
+        // 막대 비교
+        const maxVal = Math.max(need, prep, 1);
+        const needPct = Math.min(100, (need / maxVal) * 100);
+        const prepPct = Math.min(100, (prep / maxVal) * 100);
+        $("barNeedText").textContent = fmtMan(need);
+        $("barPrepText").textContent = fmtMan(prep);
+        $("barNeedFill").style.width = needPct.toFixed(1) + "%";
+        const barPrepFill = $("barPrepFill");
+        barPrepFill.style.width = prepPct.toFixed(1) + "%";
+        barPrepFill.className = "bar-fill bar-prep " + stage.barClass;
+
+        // 상세 내역
+        $("detNeed").textContent = fmtMan(need);
+        $("detNpsYears").textContent = Number(npsReceiveYears.toFixed(1));
+        $("detGapYears").textContent = Number(gapYears.toFixed(1));
+        $("detNpsTotal").textContent = fmtMan(npsTotal);
+        $("detOtherPrep").textContent = fmtMan(otherPrep);
+        $("detCovRate").textContent = coverage.toFixed(1) + "%";
+        $("detPrepTotal").textContent = fmtMan(prep);
+        $("detInfl").textContent = inflationPct + "%";
+        $("detYearsToRetire").textContent = yearsToRetire;
+        $("detFutureShortfall").textContent = fmtMan(futureShortfall);
+
+        // 월 준비금
+        if (shortfall > 0 && monthsToRetire <= 0) {
+          $("resMonthlyFull").textContent = "일시 " + fmtMan(monthlyFull);
+          $("resMonthlyHalf").textContent = "일시 " + fmtMan(monthlyHalf);
+        } else {
+          $("resMonthlyFull").textContent = "월 " + fmtMan(monthlyFull);
+          $("resMonthlyHalf").textContent = "월 " + fmtMan(monthlyHalf);
+        }
+        $("resMonthlyMeta").textContent = monthlyNote;
+
+        // 4. 3층 연금 반영
+        $("tier1Amt").textContent = fmtMan(npsTotal);
+        $("tier1Desc").textContent = gapYears > 0
+          ? "은퇴 후 국민연금 개시 전 " + Number(gapYears.toFixed(1)) + "년 소득 공백기를 대비한 가교 자금이 필요합니다."
+          : "은퇴 시점부터 공백 없이 국민연금 수령이 시작됩니다.";
+        $("tier2Amt").textContent = fmtMan(retireInvest);
+        $("tier3Amt").textContent = shortfall > 0
+          ? "기존 " + fmtMan(personalPension) + " + 추가 필요"
+          : "기존 " + fmtMan(personalPension) + " (충족)";
+        $("tier3Desc").textContent = shortfall > 0
+          ? "부족액 " + fmtMan(shortfall) + "(절반 보완 시 " + (monthsToRetire > 0 ? "월 " : "일시 ") + fmtMan(monthlyHalf) + ")을 채우는 핵심 축입니다."
+          : "현재 기준으로 추가 부족액이 없으며, 물가 변동과 여가 자금 대비용으로 활용할 수 있습니다.";
+      }
+
+      fields.forEach((id) => {
+        $(id).addEventListener("input", calculate);
+      });
+
+      $("btnReset").addEventListener("click", () => {
+        fields.forEach((id) => {
+          $(id).value = DEFAULTS[id];
+        });
+        calculate();
+      });
+
+      $("btnGoResult").addEventListener("click", () => {
+        $("sec-result").scrollIntoView({ behavior: "smooth" });
+      });
+
+      $("btnSavePng").addEventListener("click", async () => {
+        const status = $("exportStatus");
+        if (typeof window.html2canvas !== "function") {
+          status.textContent = "PNG 저장 라이브러리를 불러오지 못했습니다. 네트워크 연결 확인 후 다시 시도하거나 PDF 인쇄를 이용해 주세요.";
+          return;
+        }
+        status.textContent = "리포트 이미지를 생성하는 중입니다...";
+        try {
+          const target = $("report-area");
+          const canvas = await window.html2canvas(target, {
+            scale: 2,
+            backgroundColor: "#f8f6f1",
+            useCORS: true,
+            logging: false
+          });
+          const link = document.createElement("a");
+          const today = new Date().toISOString().slice(0, 10);
+          link.download = "은퇴연금_진단리포트_" + today + ".png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          status.textContent = "PNG 리포트 저장을 완료했습니다.";
+        } catch (err) {
+          status.textContent = "이미지 저장 중 오류가 발생했습니다. PDF 저장(인쇄) 기능을 이용해 주세요.";
+        }
+      });
+
+      $("btnSavePdf").addEventListener("click", () => {
+        $("exportStatus").textContent = "인쇄 창에서 'PDF로 저장'을 선택하면 리포트 영역만 저장됩니다.";
+        window.print();
+      });
+
+      updateDate();
+      calculate();
+    })();
+  </script>
+</body>
+</html>
