@@ -1375,8 +1375,8 @@
       <div class="stat-cards">
         <div class="stat-card">
           <span class="stat-label">은퇴 후 평균 노후기간</span>
-          <div class="stat-val">21.5년</div>
-          <span class="stat-note">63세 은퇴 ~ 84.5세 기준</span>
+          <div class="stat-val">20년</div>
+          <span class="stat-note">65세 은퇴 ~ 85세 기준</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">부부 적정 월 생활비</span>
@@ -1420,14 +1420,14 @@
             <div class="field">
               <label for="retireAge">은퇴 나이</label>
               <div class="input-unit-wrap">
-                <input type="number" id="retireAge" value="63" min="40" max="85" step="1">
+                <input type="number" id="retireAge" value="65" min="40" max="85" step="1">
                 <span class="input-unit">세</span>
               </div>
             </div>
             <div class="field">
               <label for="retireYears">노후 기간</label>
               <div class="input-unit-wrap">
-                <input type="number" id="retireYears" value="21.5" min="5" max="50" step="0.5">
+                <input type="number" id="retireYears" value="20" min="5" max="50" step="0.5">
                 <span class="input-unit">년</span>
               </div>
             </div>
@@ -1449,7 +1449,7 @@
           </div>
           <div class="retire-living-hint" id="retireLivingHint">
             <span>은퇴 시점 물가 반영 시</span>
-            <strong id="retireLivingText">63세에는 월 624만원</strong>
+            <strong id="retireLivingText">65세에는 월 665만원</strong>
           </div>
 
           <div class="preset-wrap">
@@ -1592,7 +1592,7 @@
     <div class="panel">
       <div class="section-head">
         <h2><span class="sec-tag royal">03</span> 노후 자금 진단 결과</h2>
-        <span style="font-size:12px;font-weight:700;color:var(--text-sub);" id="resultHorizonBadge">은퇴 63세 ~ 84.5세 (258개월)</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text-sub);" id="resultHorizonBadge">은퇴 65세 ~ 85세 (240개월)</span>
       </div>
 
       <div class="result-notice">
@@ -1617,7 +1617,7 @@
               <span class="val-sub" id="needTodaySub">약 9.13억원</span>
             </div>
             <div class="val-box future">
-              <span class="val-label" id="needFutureLabel">63세 시점 물가 기준</span>
+              <span class="val-label" id="needFutureLabel">65세 시점 물가 기준</span>
               <div class="val-amount-md" id="needFuture">161,012만원</div>
               <span class="val-sub" id="needFutureSub">물가 연 3.2% · 18년 반영</span>
             </div>
@@ -1643,7 +1643,7 @@
               <span class="val-sub" id="prepTodaySub">약 3.28억원</span>
             </div>
             <div class="val-box future">
-              <span class="val-label" id="prepFutureLabel">63세 시점 물가 기준</span>
+              <span class="val-label" id="prepFutureLabel">65세 시점 물가 기준</span>
               <div class="val-amount-md" id="prepFuture">57,877만원</div>
               <span class="val-sub" id="prepFutureSub">물가 연 3.2% · 18년 반영</span>
             </div>
@@ -1669,7 +1669,7 @@
               <span class="val-sub" id="shortTodaySub">약 5.85억원</span>
             </div>
             <div class="val-box future danger-box">
-              <span class="val-label" id="shortFutureLabel">63세 시점 물가 기준</span>
+              <span class="val-label" id="shortFutureLabel">65세 시점 물가 기준</span>
               <div class="val-amount-md danger-text" id="shortFuture">103,135만원</div>
               <span class="val-sub" id="shortFutureSub">물가 연 3.2% · 18년 반영</span>
             </div>
@@ -1706,28 +1706,28 @@
           <div class="bar-groups" id="infoBarGroups"></div>
         </li>
 
-        <!-- ⑤ 월 적립액 (전액 / 절반) -->
-        <li class="result-card card-save">
+        <!-- ⑤ 부족자금 강조 -->
+        <li class="result-card" style="background:#0e1e3a;color:#fff;border:none;">
           <div class="rc-header">
-            <div class="rc-title">
-              <span class="circle-num" style="background:var(--green);">5</span>
-              <span>부족자금 해결을 위한 월 적립액</span>
+            <div class="rc-title" style="color:#fff;">
+              <span class="circle-num" style="background:#dc2626;">5</span>
+              <span>채워야 할 부족자금</span>
             </div>
-            <span class="rc-badge green" id="savePeriodBadge">적립 기간 18년 (216개월) · 수익률 3.7%</span>
+            <span class="rc-badge" style="background:#dc2626;color:#fff;">연금·자산으로 더 채워야 할 금액</span>
           </div>
-
-          <div class="save-grid">
-            <div class="save-box full">
-              <span class="save-box-title">부족자금 100% 전액 준비 시</span>
-              <div class="save-box-amount" id="saveFull">월 339만원</div>
-              <span class="save-box-desc" id="saveFullDesc">은퇴 시점 부족자금 103,135만원을 연 3.7% 복리로 마련</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;">
+            <div style="background:rgba(255,255,255,.08);border:1.5px solid #f59e0b;border-radius:12px;padding:18px;text-align:center;">
+              <div style="font-size:13px;font-weight:800;color:#fcd34d;">오늘 물가 기준 (현재가치)</div>
+              <div id="shortNowBig" style="font-size:40px;font-weight:900;color:#fff;margin:6px 0;">5억 1,410만원</div>
+              <div style="font-size:12px;color:#cbd5e1;">지금 돈의 가치로 환산한 부족액</div>
             </div>
-            <div class="save-box half">
-              <span class="save-box-title">부족자금 50% 절반 우선 목표 시</span>
-              <div class="save-box-amount" id="saveHalf">월 169만원</div>
-              <span class="save-box-desc" id="saveHalfDesc">현실적 출발점 · 남은 절반은 은퇴 시기 조정·자산 재배분 병행</span>
+            <div style="background:#dc2626;border-radius:12px;padding:18px;text-align:center;">
+              <div style="font-size:13px;font-weight:800;color:#fecaca;" id="shortFutureBigLabel">65세 시점 물가 기준 (미래가치)</div>
+              <div id="shortFutureBig" style="font-size:40px;font-weight:900;color:#fff;margin:6px 0;">9억 6,525만원</div>
+              <div style="font-size:12px;color:#fee2e2;">물가 연 3.2% 반영 · 은퇴 시점에 실제로 필요한 금액</div>
             </div>
           </div>
+          <p id="shortMsg" style="margin-top:14px;font-size:16px;font-weight:800;color:#fde68a;text-align:center;">이 부족분을 개인연금과 다른 자산으로 채워야 노후 생활비가 완성됩니다.</p>
         </li>
       </ol>
     </div>
@@ -1745,8 +1745,8 @@
           <span class="tier-name">1층. 국민연금</span>
           <span class="tier-role">기본 생활 보장</span>
         </div>
-        <div class="tier-amount" id="tier1Total">28,080만원</div>
-        <div class="tier-desc" id="tier1Desc">65세부터 19.5년간 월 120만원 수령 (준비자금의 85.5%)</div>
+        <div class="tier-amount" id="tier1Total">28,800만원</div>
+        <div class="tier-desc" id="tier1Desc">65세부터 20년간 월 120만원 수령 (준비자금의 85.5%)</div>
       </li>
       <li class="tier-card t2">
         <div class="tier-top">
@@ -1754,7 +1754,7 @@
           <span class="tier-role">소득 공백·보완</span>
         </div>
         <div class="tier-amount" id="tier2Total">4,750만원</div>
-        <div class="tier-desc" id="tier2Desc">노후 258개월 분산 시 월 환산 18만원 (준비자금의 14.5%)</div>
+        <div class="tier-desc" id="tier2Desc">노후 240개월 분산 시 월 환산 20만원 (준비자금의 14.5%)</div>
       </li>
       <li class="tier-card t3">
         <div class="tier-top">
@@ -1770,10 +1770,19 @@
   <!-- 4. 간병보험 별도 카테고리 -->
   <section class="care-section">
     <div class="section-head">
-      <h2><span class="sec-tag danger">05</span> [별도 카테고리] 간병파산 진단 및 간병보험 대비</h2>
+      <h2><span class="sec-tag danger">05</span> 간병파산 진단 및 간병보험 대비</h2>
       <span style="font-size:13px;font-weight:700;color:var(--danger);">생활비와 별도로 준비해야 하는 중대 리스크</span>
     </div>
 
+    <div style="background:linear-gradient(135deg,#7f1d1d,#dc2626);color:#fff;border-radius:14px;padding:22px;margin:14px 0;text-align:center;">
+      <div style="font-size:15px;font-weight:800;color:#fecaca;">⚠ 간병이 시작되면, 연금은 생활비가 아니라 간병비로 나갑니다</div>
+      <div style="display:flex;justify-content:center;gap:36px;flex-wrap:wrap;margin:14px 0;">
+        <div><div style="font-size:34px;font-weight:900;">월 370만원</div><div style="font-size:12px;color:#fee2e2;">1대1 간병비 시세(하루 12만~15만원)</div></div>
+        <div><div style="font-size:34px;font-weight:900;">2년이면 8,880만원</div><div style="font-size:12px;color:#fee2e2;">노후자금이 간병비로 소진되는 속도</div></div>
+        <div><div style="font-size:34px;font-weight:900;">생활비 &gt; 간병비</div><div style="font-size:12px;color:#fee2e2;">부부 생활비보다 큰 현금 유출</div></div>
+      </div>
+      <div style="font-size:17px;font-weight:900;color:#fde68a;">간병보험은 연금을 지키는 울타리입니다. 간병파산을 막는 대비가 필요합니다.</div>
+    </div>
     <div class="care-alert">
       <strong>간병파산 경고: 치매·뇌졸중·장기요양 시 월 370만원 이상의 현금 유출</strong>
       <p>장기 간병이 시작되면 본인의 노후 생활비와는 별개로 사적 간병인 비용·요양시설 비급여가 매월 발생합니다. 준비된 은퇴자금이 단 1~3년 만에 소진되는 '간병파산'을 막기 위해 별도의 간병 보장을 점검해야 합니다.</p>
@@ -1889,8 +1898,8 @@
 
   const state = {
     currentAge: 45,
-    retireAge: 63,
-    retireYears: 21.5,
+    retireAge: 65,
+    retireYears: 20,
     monthlyLiving: 354,
     npMonthly: 120,
     npStart: 65,
@@ -1945,8 +1954,8 @@
 
   function compute() {
     const cur = Math.max(1, Number(state.currentAge) || 45);
-    const ret = Math.max(cur, Number(state.retireAge) || 63);
-    const rYears = Math.max(1, Number(state.retireYears) || 21.5);
+    const ret = Math.max(cur, Number(state.retireAge) || 65);
+    const rYears = Math.max(1, Number(state.retireYears) || 20);
     const mLiving = Math.max(0, Number(state.monthlyLiving) || 0);
     const npM = Math.max(0, Number(state.npMonthly) || 0);
     const npS = Math.max(50, Number(state.npStart) || 65);
@@ -2176,17 +2185,12 @@
         : '오늘 물가 기준으로 각 나이 구간의 월 연금·자산 수령액과 부족액을 비교합니다.';
     document.getElementById('infoBarGroups').innerHTML = renderBarsHTML(d, state.infoPriceMode);
 
-    // ⑤ 월 적립액
-    document.getElementById('savePeriodBadge').textContent =
-      `적립 기간 ${d.yearsToRetire}년 (${fmt(d.n)}개월) · 수익률 3.7%`;
-    document.getElementById('saveFull').textContent = `월 ${fmt(d.monthlySaveFull)}만원`;
-    document.getElementById('saveFullDesc').textContent =
-      d.n > 0
-        ? `${d.ret}세 시점 부족자금 ${fmt(d.shortfallFV)}만원을 연 3.7% 복리로 마련`
-        : '은퇴 시점에 도달하여 적립 기간이 0개월입니다.';
-    document.getElementById('saveHalf').textContent = `월 ${fmt(d.monthlySaveHalf)}만원`;
-    document.getElementById('saveHalfDesc').textContent =
-      '현실적 출발점 · 남은 절반은 은퇴 시기 조정·자산 재배분 병행';
+    // ⑤ 부족자금 강조
+    document.getElementById('shortNowBig').textContent = fmtEok(d.shortfall);
+    document.getElementById('shortFutureBig').textContent = fmtEok(d.shortfallFV);
+    document.getElementById('shortFutureBigLabel').textContent = `${d.ret}세 시점 물가 기준 (미래가치)`;
+    document.getElementById('shortMsg').textContent =
+      `오늘 물가로 ${fmt(d.shortfall)}만원, ${d.ret}세 물가로 ${fmt(d.shortfallFV)}만원이 부족합니다. 이 부족분을 개인연금과 다른 자산으로 채워야 노후 생활비가 완성됩니다.`;
 
     // 3층 연금
     const t1Pct = d.prep > 0 ? ((d.npTotal / d.prep) * 100).toFixed(1) : '0.0';
@@ -2324,7 +2328,7 @@
       <div>
         <div class="a4-head">
           <div>
-            <h2>월 수령액 인포그래픽 및 월 적립 전략</h2>
+            <h2>월 수령액 인포그래픽 및 부족자금</h2>
             <div style="font-size:12px;color:#dbeafe;margin-top:3px;">나이 구간별 현금흐름과 3층 연금 구조 분석</div>
           </div>
           <span class="a4-page-no">2 / 3 페이지</span>
@@ -2349,23 +2353,19 @@
             </div>
           </div>
 
-          <div class="a4-box white" style="border-top:4px solid #059669;">
-            <div class="a4-box-title">
-              <span>⑤ 부족자금 해결을 위한 월 적립액</span>
-              <span style="color:#059669;">적립 ${d.yearsToRetire}년 (${fmt(d.n)}개월) · 연 3.7%</span>
-            </div>
+          <div class="a4-box" style="background:#0e1e3a;color:#fff;">
+            <div class="a4-box-title" style="color:#fff;"><span>⑤ 채워야 할 부족자금</span><span style="color:#fca5a5;">연금·자산으로 더 채워야 할 금액</span></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-              <div style="background:#0e1e3a;color:#fff;padding:14px;border-radius:8px;">
-                <div style="font-size:12px;color:#bfdbfe;font-weight:700;">100% 전액 준비 시</div>
-                <div style="font-size:24px;font-weight:900;margin:4px 0;">월 ${fmt(d.monthlySaveFull)}만원</div>
-                <div style="font-size:11px;color:#cbd5e1;">${d.ret}세 시점 부족자금 ${fmt(d.shortfallFV)}만원 마련</div>
+              <div style="border:1.5px solid #f59e0b;padding:14px;border-radius:8px;text-align:center;">
+                <div style="font-size:12px;color:#fcd34d;font-weight:700;">오늘 물가 기준 (현재가치)</div>
+                <div style="font-size:26px;font-weight:900;margin:4px 0;">${fmtEok(d.shortfall)}</div>
               </div>
-              <div style="background:#f8f5ef;border:1.5px solid #1d4ed8;padding:14px;border-radius:8px;">
-                <div style="font-size:12px;color:#475569;font-weight:700;">50% 절반 우선 목표 시</div>
-                <div style="font-size:24px;font-weight:900;color:#1d4ed8;margin:4px 0;">월 ${fmt(d.monthlySaveHalf)}만원</div>
-                <div style="font-size:11px;color:#475569;">은퇴 시기 조정·자산 재배분과 병행 권장</div>
+              <div style="background:#dc2626;padding:14px;border-radius:8px;text-align:center;">
+                <div style="font-size:12px;color:#fecaca;font-weight:700;">${d.ret}세 시점 물가 기준 (미래가치)</div>
+                <div style="font-size:26px;font-weight:900;margin:4px 0;">${fmtEok(d.shortfallFV)}</div>
               </div>
             </div>
+            <div style="margin-top:10px;font-size:13px;font-weight:800;color:#fde68a;text-align:center;">이 부족분을 개인연금과 다른 자산으로 채워야 노후 생활비가 완성됩니다.</div>
           </div>
 
           <div class="a4-box">
@@ -2407,7 +2407,7 @@
       <div>
         <div class="a4-head" style="background:linear-gradient(120deg,#7f1d1d 0%,#dc2626 100%);">
           <div>
-            <h2>[별도 카테고리] 간병파산 진단 및 대비 리포트</h2>
+            <h2>간병파산 진단 및 대비 리포트</h2>
             <div style="font-size:12px;color:#fee2e2;margin-top:3px;">노후 생활비와 별도로 준비해야 하는 장기 간병 리스크</div>
           </div>
           <span class="a4-page-no">3 / 3 페이지</span>
@@ -2619,8 +2619,8 @@
   els.btnReset.addEventListener('click', () => {
     Object.assign(state, {
       currentAge: 45,
-      retireAge: 63,
-      retireYears: 21.5,
+      retireAge: 65,
+      retireYears: 20,
       monthlyLiving: 354,
       npMonthly: 120,
       npStart: 65,
